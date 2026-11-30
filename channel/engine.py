@@ -40,10 +40,13 @@ def CV(text, **kw): return Line("C", text, **kw)
 
 class Beat:
     def __init__(self, id, part, env, lines, build, under=None, over=None, music="curious", pad=0.5,
-                 trans="cut", notes=None, amb=None):
+                 trans="cut", notes=None, amb=None, until=None, lead=None, gap=None):
         self.id, self.part, self.env, self.lines, self.build = id, part, env, lines, build
         self.under, self.over, self.music, self.pad, self.trans = under, over, music, pad, trans
         self.notes, self.amb = notes or {}, amb
+        # until: absolute time (s) this beat should end at (anchors a script timestamp);
+        # lead / gap: silence before the first line / between lines (None = episode default)
+        self.until, self.lead, self.gap = until, lead, gap
 
 
 class Timing:
@@ -75,9 +78,11 @@ class Timing:
 # ----------------------------------------------------------------------------- timeline
 def build_timeline(ep):
     t = 0.0
+    LEAD, GAP = getattr(ep, "LEAD", 0.12), getattr(ep, "GAP", 0.26)
     for b in ep.BEATS:
         b.start = t
-        tt = 0.12
+        tt = LEAD if b.lead is None else b.lead
+        gap = GAP if b.gap is None else b.gap
         for ln in b.lines:
             tt += ln.gap
             voice = "N" if ln.spk == "N" else "C"
@@ -90,11 +95,20 @@ def build_timeline(ep):
             ln.words = SND.align(a, ln.text)
             ln.env = SND.envelope(a, FPS)
             ln.start, ln.end = tt, tt + len(a) / SND.SR
-            tt = ln.end + 0.26
+            tt = ln.end + gap
         b.dur = (b.lines[-1].end if b.lines else 0) + b.pad
         if not b.lines:
             b.dur = b.pad
+        if b.until is not None:
+            if b.start + b.dur > b.until + 0.05:
+                print(f"  [warn] {b.id} runs {b.start + b.dur - b.until:.2f}s past its {b.until}s mark", file=sys.stderr)
+            b.dur = max((b.lines[-1].end + 0.04) if b.lines else 0.1, b.until - b.start)
         t += b.dur
+    target = getattr(ep, "TARGET", None)
+    if target:
+        last = ep.BEATS[-1]
+        last.dur = max(last.lines[-1].end + 0.05 if last.lines else 0.1, target - last.start)
+        t = last.start + last.dur
     total = t
     prev_pose, prev_cam = None, None
     for b in ep.BEATS:
@@ -178,7 +192,7 @@ def render_frame(ep, g, chunks):
         frame = Image.blend(prev, frame, WD.smooth(t / TRANS))
     CAP.draw(frame, chunks, g)
     total = ep.BEATS[-1].start + ep.BEATS[-1].dur
-    fade = min(1.0, g / 0.4, (total - g) / 0.8)
+    fade = min(1.0, g / getattr(ep, "FADE_IN", 0.4), (total - g) / getattr(ep, "FADE_OUT", 0.8))
     rgb = frame.convert("RGB")
     if fade < 1:
         rgb = Image.eval(rgb, lambda v, k=max(0.0, fade): int(v * k))

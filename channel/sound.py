@@ -406,6 +406,52 @@ def sfx(name, rng=None):
         n = rng.normal(0, 1, len(x))
         b, a = signal.butter(2, [250 / (SR / 2), 1600 / (SR / 2)], "band")
         return signal.lfilter(b, a, n) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 1.7 * x))) * 0.05
+    if name == "ticks":                      # fast clock ticking (time flying by)
+        x = _t(2.4)
+        out = np.zeros_like(x)
+        for k in range(16):
+            s = int(k * 0.15 * SR)
+            c = _t(0.025)
+            tk = np.sin(2 * np.pi * (3200 if k % 2 else 2600) * c) * np.exp(-c * 260)
+            out[s:s + len(c)] += tk[: max(0, len(out) - s)]
+        return out * 0.2
+    if name == "alarm":
+        x = _t(0.9)
+        gate = ((x % 0.22) < 0.12).astype(float)
+        return np.sign(np.sin(2 * np.pi * 1046 * x)) * 0.3 * gate * np.sin(2 * np.pi * 523 * x) ** 2 * 0.25 + \
+            np.sin(2 * np.pi * 1046 * x) * gate * 0.08
+    if name == "swipe":
+        x = _t(0.16)
+        n = rng.normal(0, 1, len(x))
+        b, a = signal.butter(2, [1500 / (SR / 2), 7000 / (SR / 2)], "band")
+        return signal.lfilter(b, a, n) * np.sin(np.pi * x / 0.16) ** 2 * 0.22
+    if name == "stamp":
+        x = _t(0.35)
+        thud = np.sin(2 * np.pi * np.cumsum(90 + 140 * np.exp(-x * 30)) / SR) * np.exp(-x * 14)
+        return (thud + lp(rng.normal(0, 1, len(x)), 8) * np.exp(-x * 60) * 0.6) * 0.45
+    if name == "scratch":
+        x = _t(0.45)
+        f = 600 + 900 * np.sin(2 * np.pi * 2.2 * x)
+        n = rng.normal(0, 1, len(x))
+        b, a = signal.butter(2, [400 / (SR / 2), 4000 / (SR / 2)], "band")
+        return (signal.lfilter(b, a, n) * 0.5 + np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.3) * np.exp(-x * 5) * 0.35
+    if name == "heartbeat":
+        x = _t(0.8)
+        out = np.zeros_like(x)
+        for s0, g in ((0.0, 1.0), (0.22, 0.7)):
+            c = _t(0.18)
+            beat = np.sin(2 * np.pi * 52 * c) * np.exp(-c * 22)
+            s = int(s0 * SR)
+            out[s:s + len(c)] += beat * g
+        return out * 0.6
+    if name == "chime":
+        x = _t(1.6)
+        out = np.zeros_like(x)
+        for k, f in enumerate((1047, 1319, 1568, 2093)):
+            s = int(k * 0.07 * SR)
+            xx = x[: len(x) - s]
+            out[s:] += np.sin(2 * np.pi * f * xx) * np.exp(-xx * 3.5) * 0.06
+        return out
     raise ValueError(name)
 
 
