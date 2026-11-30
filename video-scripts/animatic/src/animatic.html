@@ -1,0 +1,494 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Own Voice Animatic</title>
+<style>
+html,body{margin:0;padding:0;background:#F7F2E8;overflow:hidden}
+svg{display:block;width:540px;height:960px}
+text{font-family:Inter,'DejaVu Sans',sans-serif}
+</style></head>
+<body>
+<svg id="v" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// ===================== timeline (injected) =====================
+let TL = window.__TL || null;
+
+// ===================== constants & helpers =====================
+const BG='#F7F2E8', INK='#161616', OR='#E08A3C', TE='#3C9BA8', RED='#D8453B', GREY='#8A8A8A', PINK='#F4A9B8', SKY='#7CC3E6', GOLD='#F2B632';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=k=>1-Math.pow(1-k,3);
+const eio=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const back=k=>{const c1=2.2,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
+const pop=(t,t0,dur=.32)=>t<t0?0:back(seg(t,t0,t0+dur));
+const on=(t,a,b=1e9)=>t>=a&&t<b;
+const f1=n=>Math.round(n*10)/10;
+const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'').replace(/'/g,'');
+
+let CUR=null; // current scene record
+function C(word,n=1){ // local time of nth word starting with `word`
+  const raw=/[.?!,]$/.test(word); const key=raw?word.toLowerCase():norm(word); let k=0;
+  for(const w of CUR.words){ const m=raw?w.w.toLowerCase()===key:norm(w.w)===key; if(m){ k++; if(k===n) return w.t; } }
+  throw new Error('cue not found: '+word+' in scene '+CUR.idx);
+}
+function voOn(t){ return t>=CUR.voStart && t<=CUR.voStart+CUR.voDur; }
+function talk(t){ if(!voOn(t)) return 0; // fake lip flap, pauses at punctuation gaps
+  const ws=CUR.words; let gap=false;
+  for(let i=0;i<ws.length-1;i++){ if(/[.?!,]$|\.\.\.$/.test(ws[i].w)){ const end=ws[i].t+ (ws[i+1].t-ws[i].t)*0.55; if(t>end && t<ws[i+1].t) gap=true; } }
+  if(gap) return 0;
+  return .25+.75*Math.abs(Math.sin(t*16.5)*Math.sin(t*6.1+1)); }
+
+function txt(s,x,y,size,o={}){
+  const {fill=INK,stroke=BG,sw=Math.max(8,size*.16),anchor='middle',weight=900,op=1,rot=0,sc=1,ls=0}=o;
+  const lines=String(s).split('\n');
+  const tsp=lines.map((l,i)=>`<tspan x="0" dy="${i?size*1.05:0}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</tspan>`).join('');
+  const oy=-(lines.length-1)*size*1.05/2;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${sc})" opacity="${op}"><text y="${oy+size*.36}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="${ls}">${tsp}</text></g>`;
+}
+function title(t,t0,s,y=270,size=92,o={}){ if(t<t0) return ''; const k=pop(t,t0); const sh=(t-t0<.15&&o.shake)?(Math.sin(t*120)*10):0; return txt(s,540+sh,y,size,{...o,sc:k}); }
+function cam(inner,cx,cy,z){ return `<g transform="translate(540 960) scale(${z}) translate(${-cx} ${-cy})">${inner}</g>`; }
+function rr(x,y,w,h,r,fill,stroke=INK,sw=10,extra=''){ return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`; }
+
+// ---------- waveform ----------
+function wave(x,y,w,h,{ph=0,bass=.5,hi=.35,col=OR,sw=9,seed=1,reveal=1,n=140,swell=0,op=1}={}){
+  let d='', d2='';
+  const N=Math.max(2,Math.round(n*reveal));
+  for(let i=0;i<=N;i++){ const u=i/n, X=x+u*w;
+    const env=(.25+.75*Math.pow(Math.sin(Math.PI*u),.7))*(.65+.35*Math.sin(u*11+seed*3+ph*.8));
+    const v=(bass*Math.sin(u*16+ph*3+seed)+hi*Math.sin(u*71+ph*8+seed*2)+hi*.7*Math.sin(u*113-ph*6))/(bass+hi*1.7);
+    d+=(i?'L':'M')+f1(X)+' '+f1(y+v*h*.5*env);
+    if(swell){ d2+=(i?'L':'M')+f1(X)+' '+f1(y+Math.sin(u*9+ph*2.2)*h*.42*swell*Math.sin(Math.PI*u)); }
+  }
+  let g='';
+  if(swell) g+=`<path d="${d2}" fill="none" stroke="${col}" stroke-opacity=".28" stroke-width="${sw*4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g opacity="${op}">${g}</g>`;
+}
+function card(x,y,w,h,label,inner,{col=OR,op=1,sc=1}={}){
+  return `<g opacity="${op}" transform="translate(${x+w/2} ${y+h/2}) scale(${sc}) translate(${-x-w/2} ${-y-h/2})">${rr(x,y,w,h,28,'#fff',INK,10)}${txt(label,x+w/2,y+46,40,{fill:col,stroke:'#fff',sw:0})}${inner}</g>`;
+}
+// ---------- sound arcs ----------
+function arcs(cx,cy,ang,t,{col=INK,n=3,speed=190,gap=70,max=280,sw=11,spread=38,r0=24}={}){
+  let g=''; for(let i=0;i<n;i++){ const r=r0+((t*speed+i*gap)%max); const op=clamp(1-(r-r0)/max)*.95;
+    const a1=(ang-spread)*Math.PI/180, a2=(ang+spread)*Math.PI/180;
+    g+=`<path d="M${f1(cx+r*Math.cos(a1))} ${f1(cy+r*Math.sin(a1))} A${f1(r)} ${f1(r)} 0 0 1 ${f1(cx+r*Math.cos(a2))} ${f1(cy+r*Math.sin(a2))}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${f1(op*100)/100}"/>`; }
+  return g;
+}
+// ---------- cochlea spiral ----------
+function cochlea(cx,cy,R,{col=INK,glow=null,gop=0,sw=12}={}){
+  let d=''; const turns=2.6, N=90; for(let i=0;i<=N;i++){ const u=i/N, a=u*turns*2*Math.PI, r=R*(1-u*.85); d+=(i?'L':'M')+f1(cx+r*Math.cos(a))+' '+f1(cy+r*Math.sin(a)); }
+  let g=''; if(glow&&gop>0) g+=`<circle cx="${cx}" cy="${cy}" r="${R*1.45}" fill="${glow}" opacity="${gop*.35}"/><circle cx="${cx}" cy="${cy}" r="${R*1.15}" fill="${glow}" opacity="${gop*.4}"/>`;
+  return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+}
+// ---------- brain ----------
+function brain(cx,cy,s,{mood='smile',sweat=0,scratch=0,t=0}={}){
+  let g=`<g transform="translate(${cx} ${cy}) scale(${s})">`;
+  g+=`<path d="M-120 20 C-150 -40 -110 -110 -50 -110 C-30 -140 30 -140 50 -110 C110 -110 150 -40 120 20 C130 70 80 100 40 90 C10 105 -10 105 -40 90 C-80 100 -130 70 -120 20Z" fill="${PINK}" stroke="${INK}" stroke-width="9"/>`;
+  g+=`<path d="M0 -125 C-10 -80 10 -40 0 0 M-90 -60 C-60 -70 -50 -40 -30 -55 M90 -60 C60 -70 50 -40 30 -55 M-95 30 C-70 15 -60 45 -40 35 M95 30 C70 15 60 45 40 35" fill="none" stroke="#C56F86" stroke-width="7" stroke-linecap="round"/>`;
+  g+=`<ellipse cx="-30" cy="25" rx="9" ry="12" fill="${INK}"/><ellipse cx="30" cy="25" rx="9" ry="12" fill="${INK}"/>`;
+  if(mood==='smile') g+=`<path d="M-25 55 Q0 78 25 55" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  else g+=`<path d="M-22 68 Q0 52 22 68" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-48 -2 L-14 8 M48 -2 L14 8" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  for(let i=0;i<sweat;i++) g+=drop(110+i*18,-60+i*40,1);
+  if(scratch>0){ const a=Math.sin(t*28)*12; g+=`<path d="M100 40 L150 -20 L${130+a} -110" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return g+'</g>';
+}
+function drop(x,y,s=1){ return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -22 C10 -6 16 4 16 10 A16 16 0 0 1 -16 10 C-16 4 -10 -6 0 -22Z" fill="${SKY}" stroke="${INK}" stroke-width="5"/>`; }
+function phone(x,y,s,{rot=0,screen=''}={}){ return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${rr(-55,-100,110,200,18,INK,INK,6)}${rr(-45,-86,90,160,8,'#fff','none',0)}${screen}<circle cx="0" cy="88" r="6" fill="#555"/></g>`; }
+function mic(x,y,s,{col=INK}={}){ return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-38" y="-130" width="76" height="120" rx="38" fill="#cfd4d8" stroke="${INK}" stroke-width="10"/><path d="M-36 -80 H36 M-36 -55 H36" stroke="${INK}" stroke-width="5"/><path d="M-60 -60 Q-60 20 0 20 Q60 20 60 -60" fill="none" stroke="${INK}" stroke-width="10"/><path d="M0 20 V120 M-50 125 H50" stroke="${INK}" stroke-width="12" stroke-linecap="round"/></g>`; }
+function heart(x,y,s){ return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 30 C-60 -10 -40 -60 0 -30 C40 -60 60 -10 0 30Z" fill="${RED}" stroke="${INK}" stroke-width="6"/>`; }
+function check(x,y,s,col='#3BAA5C'){ return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="46" fill="${col}" stroke="${INK}" stroke-width="8"/><path d="M-22 0 L-6 18 L24 -18" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>`; }
+function warn(x,y,s){ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -60 L58 44 H-58Z" fill="${GOLD}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="M0 -22 V12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><circle cy="30" r="7" fill="${INK}"/></g>`; }
+function star(x,y,s){ let d=''; for(let i=0;i<10;i++){ const r=i%2?22:50, a=-Math.PI/2+i*Math.PI/5; d+=(i?'L':'M')+f1(r*Math.cos(a))+' '+f1(r*Math.sin(a)); } return `<path transform="translate(${x} ${y}) scale(${s})" d="${d}Z" fill="${GOLD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`; }
+
+// ===================== THE HERO RIG (matches reference) =====================
+// origin = between feet on the ground. Units = reference image pixels (head r≈140).
+function hero(o){
+  const {x=540,y=1700,s=1,es=1,look=0,brow='flat',mouth=null,talk:tk=0,tail=0,armR=null,armL=null,mirror=false,
+         scarf=OR,hair=true,sweat=0,rot=0,hat=false,op=1,headOnly=false,bob=0,xray=false}=o;
+  const f=mirror?-1:1;
+  let g=`<g transform="translate(${f1(x)} ${f1(y+bob)}) rotate(${rot}) scale(${s})" opacity="${op}">`;
+  if(!headOnly){
+    g+=`<path d="M0 -360 L0 0 M0 -350 L-78 -135 L-108 0 M0 -350 L78 -135 L112 0" fill="none" stroke="${INK}" stroke-width="18" stroke-linejoin="miter"/>`;
+    for(const [arm,side] of [[armR,1],[armL,-1]]){ if(!arm) continue; const [hx,hy]=arm; const sx=0, sy=-330;
+      const mx=(sx+hx)/2, my=(sy+hy)/2, dx=hx-sx, dy=hy-sy, L=Math.hypot(dx,dy)||1; const ex=mx+(-dy/L)*28*side, ey=my+(dx/L)*28*side;
+      g+=`<path d="M${sx} ${sy} L${f1(ex)} ${f1(ey)} L${hx} ${hy}" fill="none" stroke="${INK}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`; }
+    const ta=-tail*70;
+    g+=`<g transform="rotate(${f1(f*ta)} ${-45*f} -378)"><path d="M${-45*f} -380 L${-160*f} -280 L${-147*f} -320Z" fill="${scarf}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></g>`;
+    g+=`<rect x="-53" y="-395" width="106" height="38" fill="${scarf}" stroke="${INK}" stroke-width="8"/>`;
+  }
+  g+=`<circle cx="0" cy="-535" r="140" fill="${xray?'rgba(255,255,255,.55)':'#fff'}" stroke="${INK}" stroke-width="20"/>`;
+  if(hair) g+=`<path d="M${2*f} -676 L${8*f} -716 Q${12*f} -740 ${34*f} -733 Q${54*f} -722 ${40*f} -704 L${27*f} -711" fill="none" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/>`;
+  if(hat){ g+=`<path d="M-150 -585 Q0 -760 150 -585 Q0 -620 -150 -585Z" fill="#9B6B3C" stroke="${INK}" stroke-width="10"/><path d="M-150 -585 L-200 -560 M150 -585 L200 -560" stroke="${INK}" stroke-width="10"/>`; }
+  // face
+  const fop=xray?.3:1;
+  const cx=f*lerp(37.5+look,0,clamp((es-1)/1.6)), sep=32.5+(es-1)*22, ey=-525-(es-1)*10;
+  g+=`<g opacity="${fop}">`;
+  for(const ex of [cx-sep,cx+sep]) g+=`<ellipse cx="${f1(ex)}" cy="${f1(ey)}" rx="${f1(14*es)}" ry="${f1(19*es)}" fill="${INK}"/>`;
+  const by=-575-(es-1)*38;
+  for(const ex of [cx-sep,cx+sep]){ const inner=ex<cx?1:-1; let y1=by,y2=by; // y1 = left end, y2 = right end
+    if(brow==='up'){ y1=y2=by-22; }
+    if(brow==='worried'){ if(inner>0){y1=by+8;y2=by-14;}else{y1=by-14;y2=by+8;} }
+    if(brow==='angry'){ if(inner>0){y1=by-8;y2=by+12;}else{y1=by+12;y2=by-8;} }
+    if(brow==='relaxed'){ g+=`<path d="M${f1(ex-22)} ${by+4} Q${f1(ex)} ${by-12} ${f1(ex+22)} ${by+4}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`; continue; }
+    g+=`<path d="M${f1(ex-22)} ${f1(y1)} L${f1(ex+22)} ${f1(y2)}" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`; }
+  const my=-452+(es-1)*4;
+  if(mouth==='O') g+=`<ellipse cx="${f1(cx)}" cy="${f1(my)}" rx="${f1(16+es*5)}" ry="${f1(20+es*7)}" fill="${INK}"/>`;
+  else if(mouth==='smile') g+=`<path d="M${f1(cx-32)} ${my-8} Q${f1(cx)} ${my+22} ${f1(cx+32)} ${my-8}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  else if(mouth==='bigsmile') g+=`<path d="M${f1(cx-38)} ${my-14} Q${f1(cx)} ${my+46} ${f1(cx+38)} ${my-14}Z" fill="${INK}"/>`;
+  else if(mouth==='small') g+=`<path d="M${f1(cx-15)} ${my-2} Q${f1(cx)} ${my+8} ${f1(cx+15)} ${my-2}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+  else if(mouth==='frown') g+=`<path d="M${f1(cx-26)} ${my+10} Q${f1(cx)} ${my-12} ${f1(cx+26)} ${my+10}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  else if(mouth==='wobble') g+=`<path d="M${f1(cx-28)} ${my} q7 -8 14 0 t14 0 t14 0 t14 0" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+  if(tk>.05 && mouth!=='O') g+=`<ellipse cx="${f1(cx)}" cy="${f1(my)}" rx="${f1(16+tk*6)}" ry="${f1(3+tk*17)}" fill="${INK}"/>`;
+  g+='</g>';
+  for(let i=0;i<sweat;i++) g+=drop(f*(i%2? -150:150)+(i>1?f*20:0), -640+i*38, 1.1);
+  return g+'</g>';
+}
+// head screen-position helper for camera targets
+const headPos=(x,y,s)=>[x, y-535*s];
+const mouthPos=(x,y,s,look=0,mirror=false)=>[x+(mirror?-1:1)*(37.5+look)*s, y-452*s];
+
+// ===================== EAR DIAGRAM =====================
+function earDiagram(t,{xp=-1,vib=0,oss=0,glow=0,labels=[1,1,1,1],face=true,lab=1,talkAmt=0}){
+  let g='';
+  if(face){ // talking face icon, profile-ish, looking right
+    g+=`<circle cx="120" cy="1000" r="92" fill="#fff" stroke="${INK}" stroke-width="14"/><ellipse cx="150" cy="985" rx="9" ry="12" fill="${INK}"/><ellipse cx="185" cy="985" rx="9" ry="12" fill="${INK}"/>`;
+    g+=`<ellipse cx="172" cy="1035" rx="13" ry="${f1(3+talkAmt*12)}" fill="${INK}"/><path d="M118 906 L122 880 Q125 866 140 870 Q152 876 143 888" fill="none" stroke="${INK}" stroke-width="10"/>`;
+  }
+  // pinna
+  g+=`<path d="M300 830 C390 830 400 930 360 960 M360 1040 C400 1080 380 1170 300 1170 C260 1170 250 1120 285 1090" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>`;
+  // canal
+  g+=`<path d="M360 958 H600 M360 1042 H600" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`;
+  g+=`<rect x="360" y="964" width="240" height="72" fill="${OR}" opacity="${xp>360?.15:0}"/>`;
+  // eardrum
+  const bul=vib*Math.sin(t*55)*14;
+  g+=`<path d="M610 920 Q${f1(624+bul)} 1000 610 1080" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`;
+  // ossicles
+  const r=oss*Math.sin(t*40)*6;
+  g+=`<g transform="rotate(${f1(r)} 690 990)"><path d="M622 1000 L660 975 L705 988 L745 1000" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="660" cy="975" r="15" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="705" cy="988" r="13" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M735 985 h22 v30 h-22z" fill="#fff" stroke="${INK}" stroke-width="7"/></g>`;
+  // cochlea + canals
+  g+=`<path d="M800 925 a28 28 0 1 1 40 -12 M830 930 a26 26 0 1 1 46 4" fill="none" stroke="${INK}" stroke-width="9"/>`;
+  g+=cochlea(860,1010,70,{glow:OR,gop:glow});
+  g+=`<path d="M925 975 Q980 930 1010 860" fill="none" stroke="${INK}" stroke-width="8" stroke-dasharray="14 12"/>`;
+  // incoming arcs
+  if(xp>=0 && xp<620){ g+=arcs(f1(xp-60),1000,0,t,{col:OR,n:3,speed:0,gap:28,max:200,r0:20,spread:34,sw:12}); }
+  // labels
+  const L=(s,x,y,lx,ly,k)=>k>0?`<g opacity="${clamp(k)}"><path d="M${lx} ${ly} L${x} ${y+(y<ly?28:-36)}" stroke="${INK}" stroke-width="5"/>${txt(s,x,y,44,{fill:INK,sc:.6+.4*eo(clamp(k))})}</g>`:'';
+  g+=L('Ear canal',440,1150,440,1050,labels[0]*lab);
+  g+=L('Eardrum',540,830,600,925,labels[1]*lab);
+  g+=L('Middle-ear bones',790,740,700,965,labels[2]*lab);
+  g+=L('Cochlea',900,1150,880,1080,labels[3]*lab);
+  return g;
+}
+
+// ===================== SCENES =====================
+const SC=[];
+// ---- 1 HOOK ----
+SC[0]={draw(t,d){
+  let g=''; const tw=C('WHO'); const tSend=.95, tPlay=1.3;
+  if(t<tSend+.35){ // ECU phone recording
+    const k=seg(t,0,tSend); const fly=seg(t,tSend,tSend+.35);
+    let scr=`<text x="0" y="-60" font-size="15" font-weight="800" text-anchor="middle" fill="${RED}">● REC 0:0${Math.floor(t*3)%10}</text>`;
+    scr+=`<g transform="translate(-40 0)">${wave(0,0,80,50,{ph:t*3,reveal:clamp(k*1.1),sw:4,n:60})}</g>`;
+    if(fly>0) scr+=`<g transform="translate(0 ${-fly*140}) scale(${1-fly*.5})" opacity="${1-fly}">${rr(-40,-20,80,40,16,OR,INK,3)}</g>`;
+    let inner=phone(540,980,3.6,{screen:scr});
+    inner+=`<circle cx="540" cy="1200" r="${t<tSend?54:46}" fill="${t<tSend?RED:'#ccc'}" stroke="${INK}" stroke-width="10"/>`;
+    inner+=`<path d="M${t<tSend?560:600} ${t<tSend?1225:1290} L760 1560 L900 1620" fill="none" stroke="${INK}" stroke-width="38" stroke-linecap="round"/>`; // thumb/hand
+    g+=cam(inner,540,1050,lerp(1.05,1.18,k));
+    if(t>tSend) g+=title(t,tSend,'SENT ✓',300,70,{fill:TE});
+    return g;
+  }
+  // MCU: hero plays recording, then shock
+  const sk=seg(t,tw-.05,tw+.12); const big=sk>0;
+  const slip=seg(t,tw+.45,tw+.8);
+  const scr=`<g transform="translate(-35 0)">${wave(0,0,70,40,{ph:t*4,col:TE,sw:4,n:50})}</g><path d="M-10 -55 l18 10 l-18 10z" fill="${TE}"/>`;
+  let inner=hero({x:540,y:1760,s:1.45,es:lerp(1,2.8,eo(sk)),brow:big?'up':'flat',mouth:big?'O':null,tail:big?1:0,look:big?0:10,armR:[175,-430+slip*120]});
+  inner+=phone(540+175*1.45+30,1760-430*1.45+slip*170,1.1,{rot:slip*-70,screen:scr});
+  const [hx,hy]=headPos(540,1760,1.45);
+  const z=lerp(1.0,1.75,eo(seg(t,tw,tw+.25)));
+  const sh=big&&t-tw<.2?Math.sin(t*140)*12:0;
+  g+=`<g transform="translate(${sh} 0)">`+cam(inner,540,lerp(1100,hy+40,eo(seg(t,tw,tw+.25))),z)+'</g>';
+  g+=title(t,tw,'WHO IS\nTHAT?!',300,150,{shake:1,fill:INK,stroke:'#fff'});
+  return g; },
+ sfx(){ return [[.05,'beep'],[.95,'send'],[1.3,'blip'],[C('WHO')-.06,'scratch']]; }};
+
+// ---- 2 MYSTERY ----
+SC[1]={draw(t,d){
+  let g=''; const tf=C('So'); const fr=t>=tf;
+  const nod=k=>fr?0:Math.sin(t*5+k)*6;
+  let inner='';
+  inner+=hero({x:200,y:1640,s:.62,hair:false,scarf:TE,look:18,mouth:'smile',bob:nod(0),op:fr?.35:1});
+  inner+=hero({x:880,y:1640,s:.62,hair:false,scarf:GREY,mirror:true,look:18,mouth:'smile',bob:nod(2),op:fr?.35:1});
+  inner+=hero({x:540,y:1660,s:.72,talk:fr?0:talk(t),brow:t>C('wrong')?'worried':'flat',mouth:t>C('wrong')?'frown':null,look:0});
+  if(!fr) inner+=arcs(...mouthPos(540,1660,.72),0,t,{n:2,max:120,sw:7,spread:30,r0:30});
+  const z=fr?lerp(1,1.35,eo(seg(t,tf,tf+.5))):1;
+  g+=cam(inner,540,fr?lerp(960,1250,eo(seg(t,tf,tf+.5))):1100,z);
+  if(fr){ g+=`<rect width="1080" height="1920" fill="${BG}" opacity="${.0}"/>`;
+    const k1=pop(t,tf+.15), k2=pop(t,tf+.45);
+    g+=`<circle cx="430" cy="1090" r="14" fill="#fff" stroke="${INK}" stroke-width="6" opacity="${clamp(k1)}"/><circle cx="400" cy="1040" r="22" fill="#fff" stroke="${INK}" stroke-width="6" opacity="${clamp(k1)}"/>`;
+    g+=card(60,440,460,520,'IN YOUR HEAD',wave(100,720,380,260,{ph:t*2.2,bass:1,hi:.2,col:OR,sw:16,swell:.7}),{col:OR,sc:k1});
+    g+=card(560,440,460,520,'RECORDING',wave(600,720,380,240,{ph:t*2.2,bass:.25,hi:.6,col:TE,sw:7}),{col:TE,sc:k2});
+    g+=title(t,tf,'YOUR VOICE vs\nYOUR RECORDING',245,80);
+    if(t>C('you?')) g+=title(t,C('you?'),'YOU?!',1060,120,{fill:OR,shake:1});
+  } else {
+    g+=title(t,C('closer'),'MUCH CLOSER to what\neveryone else hears',300,70);
+  }
+  return g; },
+ sfx(){ return [[C('So')-.02,'tapestop'],[C('So')+.15,'pop'],[C('So')+.45,'pop']]; }};
+
+// ---- 3 AIR CONDUCTION ----
+SC[2]={draw(t,d){
+  let g=''; const tF=C('First');
+  if(t<tF){ const [mx,my]=mouthPos(540,1720,1.05,10);
+    let inner=hero({x:540,y:1720,s:1.05,talk:talk(t),look:10});
+    inner+=arcs(mx+20,my,-10,t,{n:4,max:330,sw:12,spread:42});
+    g+=cam(inner,540,lerp(1150,1080,seg(t,0,tF)),lerp(1,1.08,seg(t,0,tF)));
+    const t2=C('two'); g+=title(t,t2,'2',380,320,{fill:OR}); g+=title(t,t2+.15,'ROUTES',600,96);
+    return g; }
+  const ts=C('sound'), te=C('enters'), tj=C('just');
+  const xp= t<ts? -1 : lerp(200,610,eio(seg(t,ts,te+.3)));
+  const vib=seg(t,te+.2,te+.4), oss=seg(t,te+.45,te+.6), glow=eo(seg(t,tj-.3,tj+.2));
+  const lab=[xp>380?seg(t,0,9):0, xp>=600?1:0, oss>0?1:0, glow>0?1:0].map((v,i)=>v?1:0);
+  // reveal timing per label
+  const inner=earDiagram(t,{xp,vib,oss,glow,labels:lab,talkAmt:talk(t)});
+  // camera: wide -> push to eardrum -> pull to cochlea
+  let cx=560, cy=1000, z=1;
+  const p1=eio(seg(t,te,te+.6)), p2=eio(seg(t,tj-.2,tj+.6));
+  cx=lerp(lerp(540,620,p1),760,p2); z=lerp(lerp(1.0,1.45,p1),1.3,p2);
+  g+=cam(inner,cx,cy,z);
+  g+=title(t,tF,'1. AIR CONDUCTION',300,84,{fill:OR});
+  return g; },
+ sfx(){ return [[C('two'),'pop'],[C('First'),'whoosh'],[C('enters')+.2,'thump'],[C('just')-.2,'shimmer']]; }};
+
+// ---- 4 BONE CONDUCTION ----
+SC[3]={draw(t,d){
+  let g=''; const tS=C('second'), tV=C('vocal'), tT=C('travel'), tSa=C('same');
+  const m=eio(seg(t,tSa,tSa+.6)); // merge progress
+  // top panel (air recap)
+  let top=`<g opacity="${1-m}">`;
+  top+=rr(40,170,1000,700,40,'rgba(255,255,255,.6)',INK,6);
+  top+=`<g transform="translate(40 -380) scale(.9)">${earDiagram(t,{xp:200+((t*260)%420),vib:1,oss:1,glow:.6,labels:[0,0,0,0],talkAmt:talk(t)})}</g>`;
+  top+=txt('1. AIR CONDUCTION',540,230,58,{fill:OR,stroke:'#fff'});
+  top+='</g>';
+  g+=top;
+  // bottom panel (bone)
+  const bk=eo(seg(t,tS-.1,tS+.35));
+  if(bk>0){ let b=`<g opacity="${(1-m)*bk}" transform="translate(0 ${(1-bk)*200})">`;
+    b+=rr(40,950,1000,800,40,'rgba(255,255,255,.6)',INK,6);
+    b+=txt('2. BONE CONDUCTION',540,1010,58,{fill:TE,stroke:'#fff'});
+    // transparent head + throat
+    b+=`<circle cx="440" cy="1320" r="205" fill="rgba(255,255,255,.5)" stroke="${INK}" stroke-width="14"/>`;
+    b+=`<path d="M300 1220 Q440 1080 580 1220 Q600 1330 540 1420 Q440 1470 340 1420 Q280 1330 300 1220Z" fill="none" stroke="${GREY}" stroke-width="8" stroke-dasharray="18 12"/>`; // skull
+    b+=`<path d="M400 1520 V1720 M480 1520 V1720" stroke="${INK}" stroke-width="12"/>`;
+    b+=`<ellipse cx="470" cy="1250" rx="9" ry="12" fill="${INK}" opacity=".3"/><ellipse cx="530" cy="1250" rx="9" ry="12" fill="${INK}" opacity=".3"/>`;
+    const fv=t>tV?Math.sin(t*60)*8:0;
+    b+=`<path d="M410 1640 Q440 ${1660+fv} 440 1690 M470 1640 Q440 ${1660-fv} 440 1690" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round"/>`;
+    if(t>tV) b+=txt('vocal cords',600,1665,34,{fill:RED,anchor:'start',stroke:'#fff'});
+    const gl=seg(t,tT,C('straight')+.2);
+    const paths=['M440 1650 Q420 1500 520 1420 Q600 1350 640 1300','M440 1650 Q330 1450 360 1300 Q420 1180 640 1290','M440 1650 Q560 1550 600 1450 Q640 1380 640 1310'];
+    for(const p of paths){ b+=`<path d="${p}" fill="none" stroke="${TE}" stroke-opacity=".3" stroke-width="30" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-gl}"/><path d="${p}" fill="none" stroke="${TE}" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-gl}"/>`; }
+    b+=cochlea(660,1300,40,{glow:TE,gop:seg(t,C('straight'),C('straight')+.3),sw:9});
+    b+='</g>'; g+=b; }
+  if(m>0){ // merged cochlea
+    const s=lerp(.4,1,m);
+    g+=`<g opacity="${m}">${cochlea(540,1000,120*s,{glow:OR,gop:1,sw:16})}<circle cx="540" cy="1000" r="${200*s}" fill="none" stroke="${TE}" stroke-width="12" opacity=".7"/>`;
+    g+=txt('SAME INNER EAR',540,1300,80,{sc:pop(t,tSa+.2)});
+    const nb=eo(seg(t,tSa+.7,tSa+1.3));
+    if(nb>0){ g+=`<path d="M540 870 L540 ${870-nb*230}" stroke="${INK}" stroke-width="9" stroke-dasharray="16 12"/>`+brain(540,520,.9*nb,{}); }
+    g+=`</g>`; }
+  return g; },
+ sfx(){ return [[C('second'),'whoosh'],[C('vocal'),'buzz'],[C('same'),'shimmer']]; }};
+
+// ---- 5 WHY DEEPER ----
+SC[4]={draw(t,d){
+  let g=''; const tL=C('low'), tD=C('deeper'), tM=C('microphone'), tCa=C('catches'), tB=C('bone',2), tG=C('Gone');
+  const off=t>tG; const end=seg(t,d-.9,d-.5);
+  const hx=290, hy=1800, hs=.85;
+  let inner='';
+  // bone glow inside head
+  const [cx,cy]=headPos(hx,hy,hs);
+  if(!off) inner+=`<circle cx="${cx}" cy="${cy}" r="${105+Math.sin(t*20)*6}" fill="${TE}" opacity=".22"/>`;
+  inner+=hero({x:hx,y:hy,s:hs,talk:talk(t),look:15});
+  if(off) inner+=`<g transform="translate(${cx} ${cy})" opacity="${seg(t,tG,tG+.2)}"><path d="M-50 -50 L50 50 M50 -50 L-50 50" stroke="${RED}" stroke-width="16" stroke-linecap="round"/></g>`;
+  const [mx,my]=mouthPos(hx,hy,hs,15);
+  inner+=arcs(mx+20,my,-8,t,{col:OR,n:4,max:t>tM?420:240,sw:11,spread:30});
+  const mk=eo(seg(t,tM,tM+.45));
+  if(mk>0) inner+=mic(lerp(1300,860,mk),1480,1.1);
+  g+=`<g opacity="${1-end}">`+inner;
+  // cards
+  const k1=pop(t,tL);
+  g+=card(60,250,960,330,'VOICE YOU HEAR',wave(110,440,860,190,{ph:t*2,bass:1,hi:.18,col:OR,sw:16,swell:1}),{col:OR,sc:k1});
+  const k2=pop(t,tCa);
+  if(k2>0) g+=card(60,640,960,330,'RECORDED VOICE',wave(110,830,860,190,{ph:t*2,bass:.22,hi:.55,col:TE,sw:8}),{col:TE,sc:k2});
+  if(t<tCa) g+=title(t,tD,'DEEPER TO YOU',1060,78,{fill:OR});
+  if(t>tB){ const a=pop(t,tB); g+=`<g transform="translate(860 860) scale(${a})"><path d="M0 0 C90 -40 120 60 70 130" fill="none" stroke="${RED}" stroke-width="10" stroke-linecap="round"/><path d="M48 112 L72 136 L92 106" fill="none" stroke="${RED}" stroke-width="10" stroke-linecap="round"/></g>`+txt('no bass layer',820,1060,44,{fill:RED,sc:a}); }
+  else g+=title(t,tCa,'DIFFERENT IN\nRECORDINGS',1080,70,{fill:TE});
+  g+='</g>';
+  if(end>0) g+=txt('?',540,960,560*eo(end),{fill:OR,sw:30,op:end});
+  return g; },
+ sfx(){ return [[C('low'),'pop'],[C('microphone'),'whoosh'],[C('catches'),'pop'],[C('Gone'),'click']]; }};
+
+// ---- 6 BRAIN EXPECTATION ----
+SC[5]={draw(t,d){
+  let g=''; const tB=C('brain'), tR=C('routes'), tRec=C('recording'), tBr=C('breaks'), tF=C('feels'), tW=C('wrong');
+  const bad=t>tBr;
+  let inner=hero({x:540,y:1170+535*2.2-535*2.2+0,s:2.2,headOnly:true,xray:true,hair:true});
+  // hero is headOnly at origin so head center = 1170-535*2.2 -> adjust: place so head center at (540,760)
+  inner=hero({x:540,y:760+535*2.2,s:2.2,headOnly:true,xray:true});
+  inner+=brain(540,760,1.25*pop(t,tB-.1),{mood:bad?'worried':'smile',sweat:bad?2:0,scratch:t>tF?1:0,t});
+  // frames
+  const fk=pop(t,C('heard'));
+  if(fk>0) inner+=card(70,1290,440,320,'EXPECTED',wave(100,1480,380,170,{ph:t*2,bass:1,hi:.2,col:OR,sw:14,swell:.7}),{col:OR,sc:fk});
+  if(t>tR && t<tRec) inner+=check(290,1690,pop(t,tR));
+  const pk=eo(seg(t,tRec,tRec+.4));
+  if(pk>0){ inner+=phone(lerp(1250,930,pk),1780,1.1,{rot:-12});
+    inner+=card(570,1290,440,320,'ACTUAL',wave(600,1480,380,160,{ph:t*2,bass:.25,hi:.6,col:TE,sw:7}),{col:TE,sc:pop(t,tRec+.2)}); }
+  if(bad) inner+=warn(540,1450,pop(t,tBr)*1.1);
+  // fast zoom into eyes at end
+  const zk=eio(seg(t,d-.55,d));
+  g+=cam(inner,540,lerp(960,700,zk),lerp(1,3.2,zk));
+  g+=title(t,tRec,'EXPECTED vs ACTUAL',260,84);
+  if(zk>0) g+=`<rect width="1080" height="1920" fill="${INK}" opacity="${zk*.85}"/>`;
+  return g; },
+ sfx(){ return [[C('brain'),'pop'],[C('routes'),'ding'],[C('recording'),'whoosh'],[C('breaks'),'warn'],[this.d-.5,'whoosh']]; }};
+
+// ---- 7 OVERTHINKING ----
+SC[6]={draw(t,d){
+  let g=''; const tA=C('analysing'), tS=C('Stuff'), tN=C('not');
+  const cues=[C('accent'),C('pauses'),C('word'),C('laugh')];
+  const nC=cues.filter(c=>t>=c).length;
+  if(t<tS){
+    let inner='';
+    // evidence board
+    inner+=rr(60,430,960,780,24,'#E9D8B4',INK,10);
+    const lbl=['ACCENT','…PAUSE…','said it\nWEIRD','heh-HEH'];
+    const pos=[[90,470],[560,470],[90,830],[560,830]];
+    cues.forEach((c,i)=>{ const k=pop(t,c); if(k<=0) return; const [x,y]=pos[i];
+      inner+=card(x,y,430,330,'',wave(x+40,y+210,350,110,{ph:i*2+t,bass:.4,hi:.6,col:TE,sw:7,seed:i+2})+txt(lbl[i],x+215,y+90,52,{fill:INK,stroke:'#fff'}),{sc:k,col:INK});
+      const ck=seg(t,c+.15,c+.55);
+      inner+=`<ellipse cx="${x+215}" cy="${y+165}" rx="235" ry="185" fill="none" stroke="${RED}" stroke-width="12" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-ck}" transform="rotate(-4 ${x+215} ${y+165})"/>`; });
+    const sh=1-nC*.05;
+    const hy=1880;
+    inner+=hero({x:330,y:hy,s:.8*sh,rot:-6,brow:'worried',mouth:nC>2?'wobble':'frown',sweat:nC,es:1+nC*.12,armR:[170,-420],armL:[-150,-450],look:20});
+    inner+=`<g transform="translate(${330+170*.8*sh+20} ${hy-430*.8*sh-20})"><circle r="70" fill="rgba(180,220,240,.35)" stroke="${INK}" stroke-width="12"/><path d="M50 50 L95 95" stroke="${INK}" stroke-width="18" stroke-linecap="round"/></g>`;
+    inner+=phone(330-150*.8*sh-10,hy-450*.8*sh,.8,{rot:-10});
+    g+=cam(inner,540,960+Math.sin(t*30)*(nC*1.2),1+nC*.02);
+    if(t>tA){ const fl=Math.floor(t*4)%2; g+=`<g transform="scale(${pop(t,tA)})" transform-origin="540 250">${rr(110,195,860,120,20,INK,INK,6)}${txt('OVERTHINKING MODE: ON',540,255,62,{fill:fl?RED:'#ff6b5f',stroke:INK,sw:0})}</g>`; }
+    return g; }
+  if(t<tN){ // friends on couch, relaxed
+    let inner=hero({x:330,y:1560,s:.75,hair:false,scarf:TE,mouth:'smile',look:20,brow:'relaxed'});
+    inner+=hero({x:760,y:1560,s:.75,hair:false,scarf:GREY,mouth:'smile',mirror:true,look:20,brow:'relaxed'});
+    inner+=`<path d="M130 1380 H950 Q990 1380 990 1430 V1620 H90 V1430 Q90 1380 130 1380Z" fill="#B85B4A" stroke="${INK}" stroke-width="12"/><rect x="60" y="1420" width="90" height="230" rx="30" fill="#A24E3F" stroke="${INK}" stroke-width="12"/><rect x="930" y="1420" width="90" height="230" rx="30" fill="#A24E3F" stroke="${INK}" stroke-width="12"/>`;
+    const bk=pop(t,tS+.2);
+    inner+=`<g transform="translate(540 680) scale(${bk})"><ellipse rx="330" ry="210" fill="#fff" stroke="${INK}" stroke-width="10"/><path d="M-90 -110 L120 -40 L-60 120Z" fill="${GOLD}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><circle cx="-30" cy="-30" r="18" fill="${RED}"/><circle cx="20" cy="-40" r="14" fill="${RED}"/><circle cx="-40" cy="40" r="14" fill="${RED}"/></g>`;
+    g+=cam(inner,540,lerp(1000,960,seg(t,tS,tN)),lerp(1,1.06,seg(t,tS,tN)));
+    g+=title(t,tS+.1,'THEY HEAR: WHAT YOU SAY',300,68,{fill:TE});
+    return g; }
+  // back to hero, detective
+  let inner=rr(60,430,960,780,24,'#E9D8B4',INK,10);
+  for(let i=0;i<7;i++) inner+=`<path d="M${120+i*130} ${470+(i%3)*240} L${900-i*90} ${1150-(i%2)*500}" stroke="${RED}" stroke-width="6"/>`;
+  for(let i=0;i<8;i++) inner+=`<rect x="${100+(i%4)*230}" y="${480+Math.floor(i/4)*360}" width="150" height="110" fill="#fff" stroke="${INK}" stroke-width="6" transform="rotate(${(i*37)%9-4} ${170+(i%4)*230} ${530+Math.floor(i/4)*360})"/>`;
+  inner+=hero({x:540,y:1880,s:.85,hat:true,brow:'angry',mouth:'frown',armR:[180,-430],look:-10});
+  inner+=`<g transform="translate(${540+180*.85+15} ${1880-430*.85-15})"><circle r="70" fill="rgba(180,220,240,.35)" stroke="${INK}" stroke-width="12"/></g>`;
+  g+=cam(inner,540,lerp(1050,1150,seg(t,tN,d)),lerp(1,1.12,seg(t,tN,d)));
+  g+=title(t,tN,'…NOT HOW.',290,90,{fill:RED});
+  return g; },
+ sfx(){ const a=C('analysing'), s=C('Stuff'); const out=[[a,'alarm']]; for(let x=a+.3;x<s;x+=.25) out.push([x,'tick']);
+   for(const w of ['accent','pauses','word','laugh']) out.push([C(w),'heart']); out.push([s,'whoosh'],[C('not'),'sting']); return out; }};
+
+// ---- 8 REVELATION ----
+SC[7]={draw(t,d){
+  let g=''; const tI=C('In'), tM=C('more'), tV=C('voices.'), tY=C('Your'), tU=C('unfamiliar'), tE=C('everyone'), tAl=C('along');
+  if(t<tY){
+    // falling evidence board
+    if(t<1.0){ const k=eio(seg(t,.1,.9)); g+=`<g transform="translate(${540} ${820+k*1500}) rotate(${k*25})" opacity="${1-k*.5}">${rr(-480,-390,960,780,24,'#E9D8B4',INK,10)}<ellipse rx="300" ry="200" fill="none" stroke="${RED}" stroke-width="12"/></g>`; }
+    g+=title(t,C('twist')-.1,'THE TWIST',270,110,{fill:OR});
+    let inner='';
+    if(t>tI){
+      g+=title(t,tI,'BLIND TEST',420,64,{fill:TE});
+      const fk=seg(t,tV,tV+.35); // flip
+      for(let i=0;i<5;i++){ const x=40+i*204, rise=i===3?eo(seg(t,tM-.3,tM+.2))*-170:0, k=pop(t,tI+.1+i*.1);
+        if(i===3 && fk>0){ const sx=Math.abs(Math.cos(fk*Math.PI)); const back=fk>.5;
+          inner+=`<g transform="translate(${x+90} ${800+rise}) scale(${sx*k} ${k})">${rr(-90,-130,180,260,20,back?'#FFF1E3':'#fff',back?OR:INK,back?14:8)}${back?txt('YOU',0,0,62,{fill:OR,stroke:'#FFF1E3'}):txt('?',0,-40,70,{fill:INK,stroke:'#fff'})+wave(-65,60,130,60,{ph:t*2+i,col:TE,sw:5,n:40})}</g>`; }
+        else inner+=`<g transform="translate(${x+90} ${800+rise}) scale(${k})">${rr(-90,-130,180,260,20,'#fff',INK,8)}${txt('?',0,-40,70,{fill:INK,stroke:'#fff'})}${wave(-65,60,130,60,{ph:t*2+i,col:TE,sw:5,n:40,seed:i})}</g>`; }
+      if(t>tM) inner+=star(40+3*204+90,560,pop(t,tM));
+      if(t>C('bad')) g+=title(t,C('bad'),'NOT RATED BAD',1080,62);
+    }
+    const happy=t>tV+.2;
+    inner+=hero({x:540,y:1830,s:.72,es:happy?lerp(1,2.3,eo(seg(t,tV+.2,tV+.35))):1,brow:happy?'up':'flat',mouth:happy?'bigsmile':null,look:0,tail:happy?.8:0});
+    g=inner+g;
+    return g; }
+  // mirror scene
+  const hx=330, hy=1780, hs=.8; const rel=t>tAl;
+  let inner='';
+  inner+=hero({x:hx,y:hy,s:hs,look:25,brow:rel?'relaxed':(t>tE?'worried':'flat'),mouth:rel?'smile':null});
+  // mirror
+  inner+=`<rect x="610" y="820" width="400" height="980" rx="190" fill="#DDEEF3" stroke="#8C6239" stroke-width="22"/>`;
+  inner+=`<clipPath id="mc"><rect x="620" y="830" width="380" height="960" rx="180"/></clipPath><g clip-path="url(#mc)" opacity=".85">${hero({x:820,y:1780,s:hs,mirror:true,look:25,brow:rel?'relaxed':'flat',mouth:rel?'smile':null})}</g>`;
+  inner+=wave(150,800,360,120,{ph:t*2,col:TE,sw:8,bass:.3,hi:.6});
+  inner+=wave(640,700,360,120,{ph:t*2,col:OR,sw:14,bass:1,hi:.2,swell:.6});
+  inner+=txt('what they hear',330,700,38,{fill:TE});
+  inner+=txt('what you hear',820,600,38,{fill:OR});
+  const fk=eo(seg(t,tE,tE+.6));
+  if(fk>0){ inner+=hero({x:lerp(-200,110,fk),y:1820,s:.55,hair:false,scarf:TE,mouth:'smile',look:20,armR:[150,-560]});
+    inner+=`<circle cx="${lerp(-200,110,fk)+150*.55}" cy="${1820-560*.55}" r="18" fill="${INK}"/>`;
+  }
+  g+=cam(inner,540,lerp(1020,1000,seg(t,tY,d)),lerp(1.03,1,seg(t,tY,d)));
+  g+=title(t,tU,'UNFAMILIAR ≠ BAD',290,96,{fill:INK});
+  return g; },
+ sfx(){ return [[.1,'whoosh'],[C('twist')-.1,'sting'],[C('In'),'pop'],[C('more'),'ding'],[C('voices.'),'flip'],[C('unfamiliar'),'pop'],[C('everyone'),'whoosh']]; }};
+
+// ---- 9 PAYOFF + LOOP ----
+SC[8]={draw(t,d){
+  let g=''; const tSo=C('So'), tY=C('thats',2);
+  if(t<tSo){
+    let inner=`<rect x="0" y="0" width="540" height="1920" fill="#FBEBDD"/><rect x="540" y="0" width="540" height="1920" fill="#E4F1F3"/><path d="M540 380 V1800" stroke="${INK}" stroke-width="8" stroke-dasharray="20 16"/>`;
+    inner+=hero({x:270,y:850+535*.95,s:.95,headOnly:true,mirror:true,mouth:'small',hair:true});
+    inner+=hero({x:810,y:850+535*.95,s:.95,headOnly:true,mouth:'small'});
+    inner+=txt('MIRROR YOU',270,1090,56,{fill:OR,stroke:'#FBEBDD'});
+    inner+=txt('REAL YOU',810,1090,56,{fill:TE,stroke:'#E4F1F3'});
+    inner+=hero({x:270,y:1720,s:.5,look:-10,mouth:'smile'});
+    inner+=hero({x:740,y:1720,s:.45,hair:false,scarf:TE,mouth:'smile'});
+    inner+=hero({x:900,y:1720,s:.45,hair:false,scarf:GREY,mouth:'smile',mirror:true});
+    const h1=pop(t,C('prefer')), h2=pop(t,C('prefer',2));
+    if(h1>0) inner+=heart(270,1320,1.3*h1);
+    if(h2>0) inner+=heart(740,1360,1.1*h2)+heart(900,1360,1.1*h2);
+    g+=cam(inner,540,960,lerp(1,1.04,seg(t,0,tSo)));
+    g+=title(t,.1,'MIRROR YOU vs REAL YOU',260,72);
+    return g; }
+  const calmEnd=t>tY;
+  const pk=seg(t,tSo,tSo+.3);
+  const scr=`<g transform="translate(-35 0)">${wave(0,0,70,40,{ph:t*4,col:TE,sw:4,n:50})}</g>`;
+  let inner=hero({x:540,y:1760,s:1.45,look:10,brow:calmEnd?'relaxed':'flat',mouth:t>C('you.')?'small':null,armR:[175,-430],bob:t>C('stranger')&&t<C('stranger')+.4?Math.sin((t-C('stranger'))*15)*10:0});
+  inner+=phone(540+175*1.45+30,1760-430*1.45,1.1,{screen:scr});
+  const [hx,hy]=headPos(540,1760,1.45);
+  const z=lerp(1.0,1.75,eo(seg(t,tY,tY+.35)));
+  g+=cam(inner,540,lerp(1100,hy+40,eo(seg(t,tY,tY+.35))),z);
+  if(t>tSo && t<tY) g+=title(t,tSo,'NEXT TIME…',300,80);
+  g+=title(t,C('you.'),"THAT'S YOU.",300,130,{fill:OR});
+  if(t>d-.08) g+=`<rect width="1080" height="1920" fill="${INK}"/>`;
+  return g; },
+ sfx(){ return [[C('prefer'),'pop'],[C('prefer',2),'pop'],[C('So'),'blip'],[C('you.'),'ding']]; }};
+
+// ===================== captions =====================
+function captions(sc,t){
+  const ws=sc.words; const chunks=[]; let cur=[];
+  ws.forEach((w,i)=>{ cur.push(w); const brk=/[.,?!]$|\.\.\.$/.test(w.w)||cur.length>=3; if(brk||i===ws.length-1){ chunks.push(cur); cur=[]; } });
+  for(let i=0;i<chunks.length;i++){ const a=chunks[i][0].t, b=i<chunks.length-1?chunks[i+1][0].t:sc.voStart+sc.voDur+.25;
+    if(t>=a&&t<b){ const s=chunks[i].map(w=>w.w.replace(/\.\.\.$/,'…')).join(' ').toUpperCase();
+      return txt(s,540,1520,64,{fill:'#fff',stroke:INK,sw:16,sc:.85+.15*eo(seg(t,a,a+.12))}); } }
+  return '';
+}
+
+// ===================== frame render =====================
+window.render=function(T){
+  let i=TL.scenes.findIndex(s=>T>=s.start&&T<s.start+s.dur); if(i<0) i=TL.scenes.length-1;
+  const sc=TL.scenes[i]; CUR={...sc,idx:i}; const t=T-sc.start;
+  SC[i].d=sc.dur;
+  let g=`<rect width="1080" height="1920" fill="${BG}"/>`;
+  try{ g+=SC[i].draw(t,sc.dur); }catch(e){ g+=txt('ERR '+e.message,540,960,40,{fill:RED}); console.error(e); }
+  g+=captions(sc,t);
+  document.getElementById('v').innerHTML=g;
+};
+window.sfxList=function(){ const out=[]; TL.scenes.forEach((sc,i)=>{ CUR={...sc,idx:i}; SC[i].d=sc.dur; for(const [lt,n] of SC[i].sfx()) out.push({t:+(sc.start+lt).toFixed(3),name:n}); }); return out; };
+window.init=function(tl){ TL=tl; };
+</script>
+</body></html>
