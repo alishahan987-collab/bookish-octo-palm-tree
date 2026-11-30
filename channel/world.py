@@ -359,9 +359,10 @@ class Cam:
         self.cx, self.cy, self.z = cx, cy, z
 
         self.v = self                    # the vertical (design-time) camera this one was derived from
+        self.spread = SPREAD             # 1.0 = no horizontal spread (diagrams that must keep their shape)
 
     def S(self, x, y):
-        x = 540 + (x - 540) * SPREAD
+        x = 540 + (x - 540) * self.spread
         return ((x - self.cx) * self.z + OUT_W / 2, (y - self.cy) * self.z + OUT_H / 2)
 
     def fit(self, ww, wh):
@@ -378,17 +379,19 @@ class Cam:
         return env_img.resize((OUT_W, OUT_H), Image.BILINEAR, box=box)
 
 
-def landscape_cam(v):
+def landscape_cam(v, spread=None):
     """Reframe a vertical shot for 16:9: keep the design's top area (labels) and the floor in view,
     leave a caption band under the floor, and follow horizontal pans in the spread world."""
     top = v.cy + (300 - 960) / v.z             # world y at the top of the vertical shot's main content
     z = (905 - 12) / max(200.0, FLOOR - top)
-    c = Cam(540 + (v.cx - 540) * SPREAD, FLOOR - (905 - OUT_H / 2) / z, z)
+    sp = SPREAD if spread is None else spread
+    c = Cam(540 + (v.cx - 540) * sp, FLOOR - (905 - OUT_H / 2) / z, z)
+    c.spread = sp
     c.v = v
     return c
 
 
-def cam_at(keys, t):
+def cam_at(keys, t, spread=None):
     """keys = [(t, cx, cy, z)] with smooth easing between them."""
     if t <= keys[0][0]:
         c = Cam(*keys[0][1:])
@@ -400,7 +403,7 @@ def cam_at(keys, t):
                 u = smooth((t - t0) / max(1e-6, t1 - t0))
                 c = Cam(*[x + (y - x) * u for x, y in zip(a, b)])
                 break
-    return landscape_cam(c) if LANDSCAPE else c
+    return landscape_cam(c, spread) if LANDSCAPE else c
 
 
 # ----------------------------------------------------------------------------- frame drawing helpers

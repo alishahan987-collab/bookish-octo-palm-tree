@@ -382,6 +382,17 @@ def render(p, scale, extra=False):
         cap = [H(1.12 * math.cos(math.radians(a)), -1.12 * math.sin(math.radians(a))) for a in range(-12, 193, 12)]
         bang = [H(u, -0.42 - 0.22 * (1 - u * u) + 0.08 * sg * u) for u in np.linspace(-0.98, 0.98, 9)]
         d.polygon([Pt(q) for q in cap + bang], fill=(92, 58, 40), outline=ink, width=int(lw * 0.45))
+    elif costume == "pal":                               # short spiky hair
+        hair = (96, 62, 38)
+        for a0 in (50, 72, 95, 118, 140):
+            r0, r1 = 1.0, 1.42 - 0.06 * abs(a0 - 95) / 22
+            tri = [H(r0 * math.cos(math.radians(a0 - 11)), -r0 * math.sin(math.radians(a0 - 11))),
+                   H(r1 * math.cos(math.radians(a0 + 4)), -r1 * math.sin(math.radians(a0 + 4))),
+                   H(r0 * math.cos(math.radians(a0 + 11)), -r0 * math.sin(math.radians(a0 + 11)))]
+            d.polygon([Pt(q) for q in tri], fill=hair, outline=ink, width=int(lw * 0.45))
+        cap = [H(1.1 * math.cos(math.radians(a)), -1.1 * math.sin(math.radians(a))) for a in range(-6, 187, 12)]
+        cap += [H(u, -0.52 - 0.12 * (1 - u * u)) for u in np.linspace(-1.0, 1.0, 9)]
+        d.polygon([Pt(q) for q in cap], fill=hair, outline=ink, width=int(lw * 0.45))
     elif costume == "friend":                            # baseball cap
         sg = 1 if f >= -0.05 else -1
         dome = [H(1.05 * math.cos(math.radians(a)), -0.36 - 0.78 * math.sin(math.radians(a))) for a in range(0, 181, 15)]

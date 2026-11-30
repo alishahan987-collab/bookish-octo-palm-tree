@@ -167,7 +167,7 @@ def draw_actor(frame, cam, track, t, b=None, is_hero=False):
 def render_core(ep, bi, t):
     b = ep.BEATS[bi]
     S = b.S
-    cam = WD.cam_at(S["cam"], t) if S.get("cam") else WD.Cam()
+    cam = WD.cam_at(S["cam"], t, S.get("spread")) if S.get("cam") else WD.Cam()
     env = WD.environment(b.env)
     cam.fit(env.width / WD.BGQ, env.height / WD.BGQ)
     frame = cam.view(env).convert("RGBA")

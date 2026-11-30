@@ -204,3 +204,61 @@ def hearts(frame, cam, x, y, t, t0, every=0.45, n=8):
         hy = y - 40 - u * 220
         aa_x, aa_y = cam.S(hx, hy)
         WD.mark(frame, "heart", aa_x, aa_y, t, st, size=int(34 * cam.z * (1 - 0.4 * u)))
+
+
+# ----------------------------------------------------------------------------- shared from episode 3 on
+class _Id:
+    z = 1.0
+
+    def S(self, x, y):
+        return x, y
+
+
+IDCAM = _Id()
+
+
+class VS(V):
+    """Vector layer at a screen position (for things attached to a character)."""
+
+    def __init__(self, frame, X, Y, R, k, rot=0.0, alpha=1.0):
+        self.frame, self.alpha = frame, alpha
+        self.X, self.Y, self.k = X, Y, k
+        self.c, self.sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        r = R * k + 14
+        self.aa = WD.AA((X - r, Y - r, X + r, Y + r))
+        self.d = self.aa.d
+
+
+def hand_screen(track, t, cam, side=1):
+    p = track.pose(t)
+    j = C.joints(p)
+    X, Y = cam.S(p["x"], p["y"])
+    h = j["arms"][side][2] * p["scale"] * cam.z
+    return X + h[0], Y + h[1]
+
+
+def hero_track(keys, walks=(), bob=True, seed=1):
+    """Hero performance with in-between 'alive' keys so he is never frozen."""
+    keys = sorted(keys, key=lambda k: k[0])
+    if bob:
+        extra = []
+        for i, ((t0, p0, _), (t1, p1, _)) in enumerate(zip(keys[:-1], keys[1:])):
+            n = int((t1 - t0) / 0.5)
+            for j in range(1, n):
+                u = j / n
+                m = C.blend(p0, p1, u)
+                sg = 1 if (i + j) % 2 else -1
+                m["lean"] += 2.0 * sg
+                m["tilt"] -= 3.0 * sg
+                extra.append((t0 + (t1 - t0) * u, m, "io"))
+        keys = sorted(keys + extra, key=lambda k: k[0])
+    return C.Track(keys, walks, seed=seed)
+
+
+def npc(keys, walks=(), seed=7):
+    return C.Track(sorted(keys, key=lambda k: k[0]), walks, seed=seed)
+
+
+def hud_scale(cam):
+    """Size factor for things placed with hud() (1 in vertical, smaller in 16:9)."""
+    return cam.z / cam.v.z

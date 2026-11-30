@@ -245,6 +245,7 @@ MUSIC_GAIN = 0.11              # music level under the voice (episodes may raise
 CUES = {
     # name: (bpm, chords (midi), style)
     "drive":     (122, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "drive"),
+    "quirky":    (128, [[62, 65, 69, 72], [60, 64, 67, 70], [58, 62, 65, 69], [57, 61, 64, 67]], "quirky"),
     "stakes":    (84, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "stakes"),
     "thriller":  (116, [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]], "thriller"),
     "mystery":   (70, [[57, 60, 64, 71], [53, 57, 60, 64], [50, 53, 57, 64], [52, 56, 59, 62]], "mystery"),
@@ -328,6 +329,18 @@ def music_cue(name, dur, seed=0):
             if b % 4 == 3:                    # build into the next phrase
                 for k in range(8):
                     _add(buf, t0 + 2 * beat + k * beat / 4, clap(0.05 + 0.02 * k, rng), 0)
+        elif style == "quirky":             # comedic overthinking: pizzicato bass, staccato plucks, clock ticks
+            for k in range(8):
+                m = ch[0] - 12 if k % 2 == 0 else ch[2] - 12
+                _add(buf, t0 + k * beat / 2, pluck(mtof(m), 0.18, 0.12), -0.1)
+            for k in range(16):
+                if k % 3 != 1:
+                    _add(buf, t0 + k * beat / 4, pluck(mtof(ch[(k * 2) % 4] + 12), 0.12, 0.05), 0.4 if k % 2 else -0.4)
+            for k in range(8):
+                _add(buf, t0 + k * beat / 2, hat(0.05 if k % 2 else 0.02, rng), 0.3)
+            for k in (0, 2):
+                _add(buf, t0 + k * beat, kick(0.3), 0)
+            _add(buf, t0 + 3 * beat, clap(0.1, rng), 0)
         elif style == "stakes":             # emotional tension: piano + heartbeat pulse + rising strings
             for k, m in enumerate(ch):
                 _add(buf, t0 + k * 0.03, piano(mtof(m), 3.0, 0.06), -0.2 + 0.13 * k)
