@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 import character as C
 import world as WD
 import props as PR
+import sound as SND
 from character import Track
 from engine import Beat, N, CI, CR, CV
 
@@ -47,6 +48,7 @@ Sources:
 Do you hate your recorded voice? Tell me in the comments."""
 HASHTAGS = ["#psychology", "#science", "#brain", "#voice", "#animation", "#stickman", "#didyouknow", "#explained"]
 
+SND.VOICES["N"] = ("am_michael", 0.96)      # episode 1 was voiced by Michael
 HX, HY, HS = 540, 1300, 2.0
 BEATS = []
 

@@ -17,7 +17,8 @@ CACHE = os.path.join(HERE, "build", "tts")
 os.makedirs(CACHE, exist_ok=True)
 KOKORO_DIR = os.environ.get("KOKORO_DIR", "/tmp/claude-0/-home-user-bookish-octo-palm-tree/"
                             "a014b4f3-0de3-5f09-b465-e24ff547bf22/scratchpad/kokoro")
-VOICES = {"N": ("am_michael", 0.96), "C": ("am_puck", 1.04)}
+# Narrator chosen by the creator for new videos (from episode 3 on): Fenrir — deeper, calm storyteller.
+VOICES = {"N": ("am_fenrir", 1.02), "C": ("am_puck", 1.04)}
 
 _kok = None
 _whisper = None
