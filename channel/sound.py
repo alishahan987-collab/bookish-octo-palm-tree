@@ -18,7 +18,7 @@ os.makedirs(CACHE, exist_ok=True)
 KOKORO_DIR = os.environ.get("KOKORO_DIR", "/tmp/claude-0/-home-user-bookish-octo-palm-tree/"
                             "a014b4f3-0de3-5f09-b465-e24ff547bf22/scratchpad/kokoro")
 # Narrator chosen by the creator for new videos (from episode 3 on): Fenrir — deeper, calm storyteller.
-VOICES = {"N": ("am_fenrir", 1.02), "C": ("am_puck", 1.04)}
+VOICES = {"N": ("am_fenrir", 1.02), "C": ("am_puck", 1.04), "M": ("af_heart", 1.0), "F": ("am_liam", 1.05)}
 
 _kok = None
 _whisper = None
@@ -50,7 +50,7 @@ def tts(voice_key, text, speed=None):
     a, sr = sf.read(path, dtype="float32")
     idx = np.nonzero(np.abs(a) > 0.008)[0]
     if len(idx):
-        a = a[max(0, idx[0] - int(0.015 * sr)): idx[-1] + int(0.09 * sr)]
+        a = a[max(0, idx[0] - int(PREROLL * sr)): idx[-1] + int(0.09 * sr)]
     a = resample(a, sr)
     return a / max(0.05, np.abs(a).max()) * 0.9
 
@@ -239,11 +239,13 @@ def stab(freqs, dur, vel):
     return out * np.minimum(1, x / 0.003) * np.exp(-x * 9) * vel / len(freqs)
 
 
+PREROLL = 0.015                # silence kept before speech (raise to keep soft first consonants like 'f')
 MUSIC_GAIN = 0.11              # music level under the voice (episodes may raise it)
 
 CUES = {
     # name: (bpm, chords (midi), style)
     "drive":     (122, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "drive"),
+    "stakes":    (84, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "stakes"),
     "thriller":  (116, [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]], "thriller"),
     "mystery":   (70, [[57, 60, 64, 71], [53, 57, 60, 64], [50, 53, 57, 64], [52, 56, 59, 62]], "mystery"),
     "curious":   (96, [[60, 64, 67, 71], [62, 66, 69, 72], [64, 67, 71, 74], [57, 60, 64, 67]], "curious"),
@@ -326,6 +328,14 @@ def music_cue(name, dur, seed=0):
             if b % 4 == 3:                    # build into the next phrase
                 for k in range(8):
                     _add(buf, t0 + 2 * beat + k * beat / 4, clap(0.05 + 0.02 * k, rng), 0)
+        elif style == "stakes":             # emotional tension: piano + heartbeat pulse + rising strings
+            for k, m in enumerate(ch):
+                _add(buf, t0 + k * 0.03, piano(mtof(m), 3.0, 0.06), -0.2 + 0.13 * k)
+            for k in range(4):
+                _add(buf, t0 + k * beat, kick(0.35 if k % 2 == 0 else 0.22), 0)
+            for k in range(8):
+                _add(buf, t0 + k * beat / 2, synth_bass(mtof(ch[0] - 24), beat / 2 * 0.8, 0.08, 0.3), 0)
+            _add(buf, t0, pad([mtof(m + 12) for m in ch[1:]], bar + 0.5, 0.03 + 0.01 * (b % 4), 0.5), 0.1)
         elif style == "thriller":           # tense: 16th pulse bass, ticking hats, stabs, swells
             for k in range(16):
                 m = ch[0] - 24
@@ -521,6 +531,33 @@ def sfx(name, rng=None):
             s = int(k * 0.07 * SR)
             xx = x[: len(x) - s]
             out[s:] += np.sin(2 * np.pi * f * xx) * np.exp(-xx * 3.5) * 0.06
+        return out
+    if name == "glass":                      # glass shatter
+        x = _t(1.3)
+        out = np.zeros_like(x)
+        for k in range(26):
+            s = int(rng.uniform(0, 0.5) * SR)
+            f = rng.uniform(2500, 7500)
+            xx = x[: len(x) - s]
+            out[s:] += np.sin(2 * np.pi * f * xx) * np.exp(-xx * rng.uniform(18, 40)) * rng.uniform(0.3, 1)
+        hit = lp(rng.normal(0, 1, len(x)), 3) * np.exp(-x * 14)
+        return (out * 0.05 + hit * 0.35 + sfx("impact", rng)[: len(x)] * 0.4)
+    if name == "crack":
+        x = _t(0.5)
+        out = np.zeros_like(x)
+        for k in range(6):
+            s = int((k * 0.05 + rng.uniform(0, 0.02)) * SR)
+            c = rng.normal(0, 1, int(0.012 * SR)) * np.exp(-_t(0.012) * 300)
+            out[s:s + len(c)] += c * (0.6 + 0.1 * k)
+        return out * 0.5
+    if name == "magic":                      # memory sphere appears
+        x = _t(1.5)
+        out = np.zeros_like(x)
+        for k, m in enumerate((76, 79, 83, 88, 91)):
+            s = int(k * 0.06 * SR); xx = x[: len(x) - s]
+            out[s:] += np.sin(2 * np.pi * mtof(m) * xx) * np.exp(-xx * 2.5) * 0.05
+        wu = sfx("whoosh_up", rng)
+        out[: len(wu)] += wu[: len(x)] * 0.4
         return out
     raise ValueError(name)
 

@@ -27,8 +27,9 @@ TRANS = 0.32
 
 # ----------------------------------------------------------------------------- script objects
 class Line:
-    def __init__(self, spk, text, say=None, speed=None, gap=0.0, mouth=None):
+    def __init__(self, spk, text, say=None, speed=None, gap=0.0, mouth=None, voice=None, who=None):
         self.spk, self.text, self.say, self.speed, self.gap = spk, text, say, speed, gap
+        self.voice, self.who = voice, who          # voice: key in sound.VOICES (other characters)
         self.mouth = (spk in ("C", "CI")) if mouth is None else mouth
 
 
@@ -85,7 +86,7 @@ def build_timeline(ep):
         gap = GAP if b.gap is None else b.gap
         for ln in b.lines:
             tt += ln.gap
-            voice = "N" if ln.spk == "N" else "C"
+            voice = ln.voice or ("N" if ln.spk == "N" else "C")
             a = SND.tts(voice, ln.say or ln.text.replace("*", ""), ln.speed)
             if ln.spk == "CI":
                 a = SND.fx_inner(a)
@@ -318,7 +319,7 @@ def export_storyboard(ep, ep_name, total):
     md += ["## Script", ""]
     for b in ep.BEATS:
         for ln in b.lines:
-            who = "Narrator" if ln.spk == "N" else ("Stickman (inner voice)" if ln.spk == "CI" else ("Stickman (as recorded)" if ln.spk == "CR" else "Stickman"))
+            who = ln.who if ln.who else "Narrator" if ln.spk == "N" else ("Stickman (inner voice)" if ln.spk == "CI" else ("Stickman (as recorded)" if ln.spk == "CR" else "Stickman"))
             md.append(f"- **{who}:** {ln.text.replace('*', '')}")
     md += ["", "## Storyboard", "", head] + rows
     md += ["", "## Sources", ""] + [f"- {s}" for s in ep.SOURCES]
@@ -356,7 +357,7 @@ def main():
     out_dir = render_video(ep, ep_name, total, workers)
     final = os.path.join(HERE, "build", ep_name, f"{ep_name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(out_dir, "list.txt"),
-                    "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+                    "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy"] + (["-af", f"loudnorm=I={ep.LUFS}:TP=-1.5:LRA=11"] if getattr(ep, "LUFS", None) else []) + ["-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                     "-shortest", "-movflags", "+faststart", final], check=True)
     print("done:", final, flush=True)
 

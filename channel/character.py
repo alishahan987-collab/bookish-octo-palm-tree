@@ -36,7 +36,7 @@ BASE = dict(x=540.0, y=1280.0, facing=0.0, lean=0.0, tilt=0.0, yoff=0.0,
             arms=((-22.0, -12.0), (22.0, 12.0)), legs=((-9.0, -5.0), (9.0, 5.0)),
             eyes=1.0, look=(0.0, 0.0), brow_raise=0.0, brow_angle=0.0, brow_tilt=0.0,
             mouth=None, mouth_k=0.0, eye_size=1.0, happy_eyes=0.0, scale=2.0,
-            prop=None, prop_hand=1, headphones=0.0, alpha=1.0, chatter=0.0)
+            prop=None, prop_hand=1, headphones=0.0, alpha=1.0, chatter=0.0, costume=None, nightcap=0.0)
 
 
 def ik(target, side):
@@ -177,7 +177,7 @@ def _lerp(a, b, u):
 def blend(p0, p1, u):
     out = {}
     for k in p1:
-        if k in ("mouth", "prop", "prop_hand"):
+        if k in ("mouth", "prop", "prop_hand", "costume"):
             continue
         out[k] = _lerp(p0.get(k, p1[k]), p1[k], u)
     m0, m1 = p0.get("mouth"), p1.get("mouth")
@@ -189,6 +189,7 @@ def blend(p0, p1, u):
         out["mouth"], out["mouth_k"] = m1, p1.get("mouth_k", 0) * (2 * u - 1)
     out["prop"] = p1["prop"] if u >= 0.35 else p0.get("prop")
     out["prop_hand"] = p1.get("prop_hand", 1)
+    out["costume"] = p1.get("costume")
     return out
 
 
@@ -336,8 +337,11 @@ def render(p, scale, extra=False):
         stroke([s_, e_, h_])
         dot(h_, HAND_R * ss, ink)
 
+    costume = p.get("costume")
+    brand = not extra and not costume                   # scarf + curl belong to the hero only
+
     def scarf_tail():
-        if extra:
+        if not brand:
             return
         side = -1 if f >= 0 else 1
         knot = j["neck"] + np.array([side * 7.0, 4.0])
@@ -355,6 +359,10 @@ def render(p, scale, extra=False):
         dirx = (1 if f >= 0 else -1) if abs(f) > 0.2 else (1 if leg[2][0] >= j["hip"][0] else -1)
         stroke([ft, ft + np.array([dirx * 11.0, 0.5])], w=lw * 1.15)
     stroke([j["hip"], j["neck"]])
+    if costume == "mom":                                 # simple dress
+        sh, hp = j["shoulder"], j["hip"]
+        dress = [sh + np.array([-9, -4]), sh + np.array([9, -4]), hp + np.array([26, 26]), hp + np.array([-26, 26])]
+        d.polygon([Pt(q) for q in dress], fill=(168, 120, 206), outline=ink, width=int(lw * 0.5))
     scarf_tail()
     for i in order:
         if i != far:
@@ -366,18 +374,43 @@ def render(p, scale, extra=False):
     d.ellipse([X - r - lw / 2, Y - r - lw / 2, X + r + lw / 2, Y + r + lw / 2], fill=ink)
     d.ellipse([X - r + lw / 2, Y - r + lw / 2, X + r - lw / 2, Y + r - lw / 2], fill=fill)
 
+    if costume == "mom":                                 # long hair behind/around the face
+        sg = 1 if f >= 0 else -1
+        for s_ in (-1, 1):
+            strand = [H(s_ * 0.98, -0.2), H(s_ * 1.18, 0.5), H(s_ * 1.1, 1.25), H(s_ * 0.72, 1.3), H(s_ * 0.8, 0.4)]
+            d.polygon([Pt(q) for q in strand], fill=(92, 58, 40), outline=ink, width=int(lw * 0.45))
+        cap = [H(1.12 * math.cos(math.radians(a)), -1.12 * math.sin(math.radians(a))) for a in range(-12, 193, 12)]
+        bang = [H(u, -0.42 - 0.22 * (1 - u * u) + 0.08 * sg * u) for u in np.linspace(-0.98, 0.98, 9)]
+        d.polygon([Pt(q) for q in cap + bang], fill=(92, 58, 40), outline=ink, width=int(lw * 0.45))
+    elif costume == "friend":                            # baseball cap
+        sg = 1 if f >= -0.05 else -1
+        dome = [H(1.05 * math.cos(math.radians(a)), -0.36 - 0.78 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+        d.polygon([Pt(q) for q in dome], fill=(52, 132, 232), outline=ink, width=int(lw * 0.5))
+        stroke([H(sg * 0.2, -0.36), H(sg * 1.55, -0.3)], col=ink, w=lw * 1.6)
+        stroke([H(sg * 0.22, -0.36), H(sg * 1.5, -0.31)], col=(40, 104, 196), w=lw * 0.8)
+    if p.get("nightcap", 0) > 0.05:                      # pajama nightcap
+        cone = [H(-1.02, -0.45), H(-0.4, -1.25), H(0.5, -1.55), H(1.5, -1.25), H(1.75, -0.55), H(1.1, -0.7), H(1.02, -0.45)]
+        d.polygon([Pt(q) for q in cone], fill=(96, 128, 214), outline=ink, width=int(lw * 0.5))
+        stroke([H(-1.08, -0.42), H(1.08, -0.42)], col=(240, 244, 255), w=lw * 2.0)
+        X2, Y2 = Pt(H(1.78, -0.5))
+        rr = 0.22 * HEAD_R * ss
+        d.ellipse([X2 - rr, Y2 - rr, X2 + rr, Y2 + rr], fill=(250, 250, 255), outline=ink, width=int(lw * 0.45))
+
     if not extra:
-        # signature hair curl
+      if brand:
+        # signature hair curl (hidden under a nightcap)
         base = H(0.12 * f, -1.0)
         c1 = H(0.12 * f + 0.05, -1.32)
         c2 = H(0.12 * f + 0.32, -1.42)
         c3 = H(0.12 * f + 0.38, -1.22)
         c4 = H(0.12 * f + 0.22, -1.16)
-        stroke([base, c1, c2, c3, c4], w=lw * 0.8)
+        if p.get("nightcap", 0) <= 0.05:
+            stroke([base, c1, c2, c3, c4], w=lw * 0.8)
         # scarf band
         n = j["neck"]
         band = [n + np.array([-11, -3]), n + np.array([11, -3]), n + np.array([12, 6]), n + np.array([-12, 6])]
         d.polygon([Pt(q) for q in band], fill=SCARF, outline=ink, width=int(lw * 0.45))
+      if True:
         # face
         fx = 0.34 * f
         sep = 0.33 * (1 - 0.35 * abs(f))
