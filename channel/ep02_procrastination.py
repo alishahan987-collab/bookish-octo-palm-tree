@@ -41,7 +41,9 @@ HASHTAGS = ["#shorts", "#psychology", "#procrastination", "#productivity", "#bra
 # pacing for a 59 s Short: tight pauses (0.2-0.4 s), narrator at ~161 wpm, exact total length
 LEAD, GAP, TARGET = 0.1, 0.26, 59.0
 FADE_IN, FADE_OUT = 0.08, 0.15
-SND.VOICES["N"] = ("am_michael", 1.1)
+SND.VOICES["N"] = ("am_michael", 1.1)       # Kokoro American male, en-us (General American)
+SND.MUSIC_GAIN = 0.17                       # energetic score, still ducked under the voice
+MUSIC_DROPS = [(51.92, 52.5)]  # silence the beat under 'So next time'
 FAST = 1.12                     # final segment: no slow-down at the end
 
 HX, HY, HS = 540, 1300, 2.0
@@ -92,8 +94,30 @@ def ramp(t, at, d=0.3):
     return WD.smooth((t - at) / d) if t > at else 0.0
 
 
+LAND = WD.LANDSCAPE
+LS = 0.8 if LAND else 1.0          # label size factor for the 16:9 version
+
+
 def lab(frame, text, x, y, t, at, style="dark", size=54, until=None, rot=0):
-    WD.draw_label(frame, text, x, y, t, at, until=until, style=style, size=size, rot=rot)
+    WD.draw_label(frame, text, x, y, t, at, until=until, style=style, size=int(size * LS), rot=rot)
+
+
+def hud(cam, x, y):
+    """A position given in vertical-frame screen pixels, mapped to the current frame (identity when vertical)."""
+    v = cam.v
+    return cam.S(v.cx + (x - 540) / v.z, v.cy + (y - 960) / v.z)
+
+
+def world_of(cam, X, Y):
+    """Inverse of cam.S: screen pixels -> world point (unspread)."""
+    wx = cam.cx + (X - WD.OUT_W / 2) / cam.z
+    return 540 + (wx - 540) / WD.SPREAD, cam.cy + (Y - WD.OUT_H / 2) / cam.z
+
+
+def labh(frame, cam, text, x, y, t, at, style="dark", size=54, until=None, rot=0):
+    X, Y = hud(cam, x, y)
+    Y = max(Y, 14 + size * LS * 0.8)           # keep top labels inside the frame
+    lab(frame, text, X, Y, t, at, style, size, until, rot)
 
 
 def shake_cam(keys, t0, t1, amp=7, step=0.05, seed=3):
@@ -115,7 +139,8 @@ def head_xy(track, t, cam):
     j = C.joints(p)
     hx = p["x"] + j["head"][0] * p["scale"]
     hy = p["y"] + j["head"][1] * p["scale"]
-    return cam.S(hx, hy), (hx, hy)
+    sx, sy = cam.S(p["x"], p["y"])
+    return (sx + j["head"][0] * p["scale"] * cam.z, sy + j["head"][1] * p["scale"] * cam.z), (hx, hy)
 
 
 # ----------------------------------------------------------------------------- vector drawing in world space
@@ -413,9 +438,9 @@ def balloon(frame, cam, x, y, s, size, t, anchor):
     if size <= 0.03:
         return
     v = V(frame, cam, x, y, 220, s)
-    ax, ay = anchor[0] - x, anchor[1] - y
+    ax, ay = (anchor[0] - v.X) / v.k, (anchor[1] - v.Y) / v.k       # anchor is in screen pixels
     r = 92 * size
-    v.line([(0, r * 1.18), (ax * 0.4 + 12 * math.sin(t * 5), (r * 1.18 + ay) * 0.55), (ax / s, ay / s)], (90, 94, 104), 3)
+    v.line([(0, r * 1.18), (ax * 0.4 + 12 * math.sin(t * 5), (r * 1.18 + ay) * 0.55), (ax, ay)], (90, 94, 104), 3)
     v.ell(0, 0, r, r * 1.15, RED, INK, 6)
     v.ell(-r * 0.4, -r * 0.5, r * 0.16, r * 0.26, (255, 150, 140), None)
     v.poly([(0, r * 1.12), (-10, r * 1.3), (10, r * 1.3)], RED, INK, 4)
@@ -579,7 +604,7 @@ def b01o(f, cam, t, T, S):
     checklist(f, cam, 830, 520, 0.9 * pop(t, wk - 0.05), t, [wk + 0.25, wk + 0.45, wk + 0.65])
 
 
-beat("b01", "HOOK", "void", [N("Ever had an important *deadline*, knew exactly what to do,")], b01, over=b01o, music="curious",
+beat("b01", "HOOK", "void", [N("Ever had an important *deadline*, knew exactly what to do,")], b01, over=b01o, music="drive",
      lead=0.03, notes=dict(action="Big DEADLINE calendar slams in; stickman points at it, red marker circles the date; a checklist pops and ticks itself — he nods, confident",
                            camera="Fast push-out from a tight shot on the calendar, pan right to the checklist", sound="Whoosh, stamp + riser on 'deadline', pops and clicks for each tick"))
 
@@ -613,7 +638,7 @@ def b02o(f, cam, t, T, S):
     lab(f, "3 HOURS", sx, sy, t, w3, "red", 56, rot=-8)
 
 
-beat("b02", "HOOK", "void", [N("but somehow spent *three hours* scrolling your *phone*?")], b02, under=b02u, over=b02o, music="curious",
+beat("b02", "HOOK", "void", [N("but somehow spent *three hours* scrolling your *phone*?")], b02, under=b02u, over=b02o, music="drive",
      until=6.0, notes=dict(action="He's melted into a beanbag, half-asleep eyes, thumb flicking; a giant phone feed scrolls nonstop; the wall clock spins wildly; '3 HOURS' stamp",
                            camera="Slow push-in", sound="Swipe flicks on every scroll, fast clock ticking on 'three hours'"))
 
@@ -641,11 +666,11 @@ def b03o(f, cam, t, T, S):
     (hx, hy), _ = head_xy(S["hero"], t, cam)
     if t < T.L(1):
         WD.mark(f, "!", hx + 110, hy - 120, t, wi, size=int(60 * cam.z / 1.2))
-    lab(f, "LAZY?", 540, 470, t, wl, "red", 96, rot=-10)
-    WD.mark(f, "x", 700, 430, t, wl + 0.45, size=70)
+    labh(f, cam, "LAZY?", 540, 470, t, wl, "red", 96, rot=-10)
+    WD.mark(f, "x", *hud(cam, 700, 430), t, wl + 0.45, size=int(70 * LS))
 
 
-beat("b03", "NOT LAZY", "void", [N("Here's the *interesting* part:"), N("You aren't necessarily *lazy*.")], b03, over=b03o, music="curious",
+beat("b03", "NOT LAZY", "void", [N("Here's the *interesting* part:"), N("You aren't necessarily *lazy*.")], b03, over=b03o, music="drive",
      notes=dict(action="Snap zoom to his face, a '!' pops; a red 'LAZY?' stamp slams in and gets an X — he shakes his head, arms crossed",
                 camera="Snap zoom in, then ease out", sound="Sparkle, stamp, buzzer"))
 
@@ -680,7 +705,7 @@ def b04o(f, cam, t, T, S):
         lab(f, "AVOID", sx, sy, t, wv, "orange", 70)
 
 
-beat("b04", "NOT LAZY", "void", [N("Your *brain* is actually trying to *avoid* something.")], b04, over=b04o, music="curious",
+beat("b04", "NOT LAZY", "void", [N("Your *brain* is actually trying to *avoid* something.")], b04, over=b04o, music="drive",
      until=14.0, notes=dict(action="A cartoon brain pops above him; a TO-DO sheet floats in; the brain sweats and dodges away, then flees off-screen with the task chasing",
                             camera="Gentle push-in", sound="Pop, whoosh, deflate on 'avoid', whoosh as it flees"))
 
@@ -712,7 +737,7 @@ def b05o(f, cam, t, T, S):
 
 
 beat("b05", "BRAIN", "void", [N("When you think about *studying*,"), N("*working*,"), N("or starting something *difficult*,")], b05,
-     over=b05o, music="mystery", gap=0.22,
+     over=b05o, music="thriller", gap=0.22,
      notes=dict(action="Thinking pose; books, laptop and a mountain-with-flag pop above him one by one as he looks at each",
                 camera="Pans to follow each icon", sound="Page flip, click, rising whoosh, pops"))
 
@@ -748,7 +773,7 @@ def b06o(f, cam, t, T, S):
         red_vignette(f, 0.35 + 0.25 * math.sin((t - ws[2]) * 9))
 
 
-beat("b06", "BRAIN", "void", [N("your brain anticipates *stress*,"), N("*boredom*,"), N("or *failure*.")], b06, over=b06o, music="mystery",
+beat("b06", "BRAIN", "void", [N("your brain anticipates *stress*,"), N("*boredom*,"), N("or *failure*.")], b06, over=b06o, music="thriller",
      gap=0.22, until=24.0,
      notes=dict(action="Each task icon is crushed by a falling warning sign: STRESS, BOREDOM, FAILURE; he recoils, grabs his head, cringes; red pulse",
                 camera="Push-in with a slight shake", sound="Three impacts, alarm, heartbeat"))
@@ -778,7 +803,7 @@ def b07o(f, cam, t, T, S):
 
 
 beat("b07", "ESCAPE", "void", [N("So *instead*,"), N("you open *Instagram*,"), N("watch *YouTube*,"), N("or play a *game*.")], b07,
-     over=b07o, music="discovery", gap=0.24,
+     over=b07o, music="drive", gap=0.24,
      notes=dict(action="A giant phone flies in; three generic app tiles (photos, video, game) pop onto its screen, one per word, as he eagerly taps toward it",
                 camera="Slow push-in", sound="Rising whoosh, tap-click + pop per app, sparkle"))
 
@@ -811,7 +836,7 @@ def b08o(f, cam, t, T, S):
     WD.bubble(f, hx + 150, hy - 170, 230, 120, t, T.E(0) + 0.9, think=True, text="ahh...", size=50)
 
 
-beat("b08", "ESCAPE", "void", [N("*Suddenly*, you feel *better*.")], b08, under=b08u, over=b08o, music="discovery", until=34.0,
+beat("b08", "ESCAPE", "void", [N("*Suddenly*, you feel *better*.")], b08, under=b08u, over=b08o, music="drive", until=34.0,
      notes=dict(action="He sinks happily into the beanbag, hands behind head; the MOOD meter shoots from red to green; hearts float up; 'ahh...' thought bubble",
                 camera="Holds, then pushes in to a close-up of his blissful face", sound="Chime, sparkle, a soft relieved sigh-like deflate"))
 
@@ -835,7 +860,7 @@ def b09o(f, cam, t, T, S):
     _, (wx, wy) = head_xy(S["hero"], t, cam)
     hand = C.joints(S["hero"].pose(t))
     p = S["hero"].pose(t)
-    rh = hand["arms"][1][2] * p["scale"] + np.array([p["x"], p["y"]])
+    rh = hand["arms"][1][2] * p["scale"] * cam.z + np.array(cam.S(p["x"], p["y"]))
     if t < wr:
         size = 1.0 + 0.03 * math.sin(t * 7)
         bx, by = 690, 560 + 12 * math.sin(t * 2.5)
@@ -846,11 +871,11 @@ def b09o(f, cam, t, T, S):
         by = 560 - 520 * u + 80 * math.cos(u * 11) * u
     balloon(f, cam, bx, by, 1.0, size, t, (rh[0], rh[1]))
     sx, sy = cam.S(540, 300)
-    lab(f, "PROCRASTINATION", 540, 270, t, wp, "orange", 60)
-    lab(f, "INSTANT RELIEF", 540, 400, t, wr + 0.05, "green", 66)
+    labh(f, cam, "PROCRASTINATION", 540, 270, t, wp, "orange", 60)
+    labh(f, cam, "INSTANT RELIEF", 540, 400, t, wr + 0.05, "green", 66)
 
 
-beat("b09", "RELIEF", "void", [N("That's because *procrastination* gives you *instant emotional relief*.")], b09, over=b09o, music="discovery",
+beat("b09", "RELIEF", "void", [N("That's because *procrastination* gives you *instant emotional relief*.")], b09, over=b09o, music="drive",
      notes=dict(action="He's tense, holding a big red STRESS balloon; on 'relief' it deflates and zips away — his shoulders drop and he smiles",
                 camera="Eases out", sound="Deflate on 'relief', soft chime"))
 
@@ -880,7 +905,7 @@ def b10o(f, cam, t, T, S):
     lab(f, "FEEL GOOD NOW", sx, sy - 10, t, wn + 0.1, "green", 50)
 
 
-beat("b10", "RELIEF", "void", [N("Your brain chooses feeling good *now* over benefiting *later*.")], b10, over=b10o, music="discovery",
+beat("b10", "RELIEF", "void", [N("Your brain chooses feeling good *now* over benefiting *later*.")], b10, over=b10o, music="drive",
      until=43.0, notes=dict(action="A balance scale with a tiny brain on top: NOW (heart) vs LATER (trophy). On 'now' it crashes down to NOW; he points, then shrugs",
                             camera="Slow drift", sound="Impact + pop as the scale tips, buzzer on 'later'"))
 
@@ -922,10 +947,10 @@ def b11o(f, cam, t, T, S):
             u = WD.back((t - wdi - 0.05) / 0.4)
             x, r = x0 + 600 * (1 - u), 192 * (1 - u) - 8 + 4 * math.sin(t * 4)
         task_paper(f, cam, x, 720 + 10 * math.sin(t * 3), 0.85, rot=r)
-    lab(f, "THE TRAP", 540, 330, t, wt, "red", 84, rot=-6)
+    labh(f, cam, "THE TRAP", 540, 330, t, wt, "red", 84, rot=-6)
 
 
-beat("b11", "TRAP", "void", [N("But here's the *trap*:"), N("The task doesn't *disappear*.")], b11, under=b11u, over=b11o, music="mystery",
+beat("b11", "TRAP", "void", [N("But here's the *trap*:"), N("The task doesn't *disappear*.")], b11, under=b11u, over=b11o, music="thriller",
      gap=0.24, notes=dict(action="Record scratch — spotlight closes in, his smile freezes; 'THE TRAP'. The TO-DO sheet floats back; he swats it away… and it boomerangs right back",
                           camera="Punch-in, then settle", sound="Record scratch, bass drop, swat whoosh, boomerang whoosh + thud"))
 
@@ -962,14 +987,18 @@ def b12o(f, cam, t, T, S):
     if t > ws - 0.2:
         lvl = 0.25 + 0.75 * WD.smooth((t - ws) / max(0.3, ww - ws + 0.2)) + 0.03 * math.sin(t * 30)
         sx, sy = 540, 185
-        v_cam = WD.Cam()
-        gauge(f, v_cam, sx, sy, 0.6 * pop(t, ws - 0.2), lvl)
+        if LAND:
+            gx, gy = world_of(cam, WD.OUT_W / 2 - 520, 330)
+            gauge(f, cam, gx, gy, 0.85 / cam.z * pop(t, ws - 0.2), lvl)
+        else:
+            vc = cam.v
+            gauge(f, cam, vc.cx + (sx - 540) / vc.z, vc.cy + (sy - 960) / vc.z, 0.6 / vc.z * pop(t, ws - 0.2), lvl)
     if t > ws:
         red_vignette(f, 0.25 + 0.5 * WD.smooth((t - ws) / 1.2) + 0.15 * math.sin(t * 10) * (t > ww))
 
 
 beat("b12", "TRAP", "void", [N("The *deadline* gets closer, *stress* increases, and you feel even *worse*.")], b12, over=b12o,
-     music="mystery", until=52.0,
+     music="thriller", until=52.0,
      notes=dict(action="The DEADLINE calendar looms bigger with every word: 3 DAYS → 2 → 1 → TODAY; a STRESS gauge needle climbs into the red; he panics, then trembles",
                 camera="Creeping push-in with shake", sound="Stamp per day, heartbeat, alarm on 'worse'"))
 
@@ -990,11 +1019,11 @@ def b13o(f, cam, t, T, S):
     PR.flash(f, 0.8 * (1 - WD.clip01(t / 0.25)))
     frac = 0.12 + 0.02 * math.sin(t * 3)
     loading_bar(f, cam, 540, 560, 0.95 * pop(t, 0.0, 0.3), t, frac)
-    lab(f, "DON'T WAIT", 540, 380, t, ww, "orange", 80, rot=-8)
-    WD.mark(f, "x", *cam.S(780, 560), t, ww + 0.05, size=56)
+    labh(f, cam, "DON'T WAIT", 540, 380, t, ww, "orange", 80, rot=-8)
+    WD.mark(f, "x", *cam.S(780, 560), t, ww + 0.05, size=int(56 * LS))
 
 
-beat("b13", "FIX", "void", [N("So next time, don't *wait* for *motivation*.", speed=FAST)], b13, over=b13o, music="uplift", lead=0.08,
+beat("b13", "FIX", "void", [N("So next time, don't *wait* for *motivation*.", speed=FAST)], b13, over=b13o, music="drive", lead=0.08,
      gap=0.22, notes=dict(action="Flash — a MOTIVATION loading bar stuck at 12%; 'DON'T WAIT' slams over it with an X; he stands up straight, hands on hips",
                           camera="Ease out", sound="Rising whoosh, stamp"))
 
@@ -1017,7 +1046,7 @@ def b14o(f, cam, t, T, S):
     desk(f, cam, 540, HY, 2.0, t, write=el)
 
 
-beat("b14", "FIX", "void", [N("Just *start* for *five minutes*.", speed=FAST)], b14, over=b14o, music="uplift", lead=0.1,
+beat("b14", "FIX", "void", [N("Just *start* for *five minutes*.", speed=FAST)], b14, over=b14o, music="drive", lead=0.1,
      notes=dict(action="He's at a desk, writing in an open book; a 5:00 timer pops above and starts counting down",
                 camera="Slow push-in", sound="Start beep, page, ticking"))
 
@@ -1036,18 +1065,20 @@ def b15(T):
 
 def b15o(f, cam, t, T, S):
     wa, wm = T.w("action"), T.w("motivation")
-    lab(f, "ACTION", 540, 330, t, wa, "orange", 80)
+    labh(f, cam, "ACTION", 540, 330, t, wa, "orange", 80)
     if t > wa + 0.2:
         u = WD.smooth((t - wa - 0.2) / 0.4)
-        aa = WD.AA((470, 380, 610, 560))
-        aa.d.line(aa.pts([(540, 395), (540, 395 + 120 * u)]), fill=INK, width=22)
+        X, Y = hud(cam, 540, 395)
+        k = cam.z / cam.v.z
+        aa = WD.AA((X - 80 * k, Y - 20 * k, X + 80 * k, Y + 170 * k))
+        aa.d.line(aa.pts([(X, Y), (X, Y + 120 * u * k)]), fill=INK, width=int(22 * k))
         if u > 0.8:
-            aa.d.polygon(aa.pts([(504, 500), (576, 500), (540, 545)]), fill=INK)
+            aa.d.polygon(aa.pts([(X - 36 * k, Y + 105 * k), (X + 36 * k, Y + 105 * k), (X, Y + 150 * k)]), fill=INK)
         aa.done(f)
-    lab(f, "MOTIVATION", 540, 610, t, wm, "green", 80)
-    PR.burst(f, 540, 610, t, wm + 0.05, YEL)
+    labh(f, cam, "MOTIVATION", 540, 610, t, wm, "green", 80)
+    PR.burst(f, *hud(cam, 540, 610), t, wm + 0.05, YEL)
 
 
-beat("b15", "FIX", "void", [N("Sometimes, *action* comes before *motivation*.", speed=FAST)], b15, over=b15o, music="uplift", lead=0.1,
+beat("b15", "FIX", "void", [N("Sometimes, *action* comes before *motivation*.", speed=FAST)], b15, over=b15o, music="drive", lead=0.1,
      until=59.0, notes=dict(action="ACTION appears, an arrow draws down to MOTIVATION; he points up, then jumps for joy",
                             camera="Ease out to finish", sound="Pop, rising whoosh, sparkle + chime"))

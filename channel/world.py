@@ -4,13 +4,18 @@ Backgrounds are painted at 1.5x the output resolution so camera zooms stay sharp
 All coordinates are in "world" pixels of a 1080x1920 frame (wider worlds allow pans).
 """
 import math
+import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT_W, OUT_H = 1080, 1920
+# ORIENT=landscape renders a true 16:9 (1920x1080) version of the same vertical-designed scenes:
+# the camera reframes each shot, the world is spread horizontally (SPREAD) to use the width.
+LANDSCAPE = os.environ.get("ORIENT", "") == "landscape"
+OUT_W, OUT_H = (1920, 1080) if LANDSCAPE else (1080, 1920)
+SPREAD = 1.75 if LANDSCAPE else 1.0       # horizontal spread of world x around the centre line (x=540)
+X0 = -860 if LANDSCAPE else 0            # world x where painted environments start
 BGQ = 1.5                    # background resolution multiplier
 FONTS = {}
-import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_XB = os.path.join(HERE, "fonts", "Poppins-ExtraBold.ttf")
 FONT_B = os.path.join(HERE, "fonts", "Poppins-Bold.ttf")
@@ -121,13 +126,15 @@ def _buildings(p, x0, x1, base, hmin, hmax, colors, seed, windows=None):
 
 
 def env_void():
-    p = Painter(OUT_W, OUT_H)
-    p.vgrad(0, 0, OUT_W, FLOOR, (252, 246, 236), (243, 228, 206))
-    p.vgrad(0, FLOOR, OUT_W, OUT_H, (236, 220, 196), (226, 206, 178))
-    p.glow(540, 880, 420, 520, (255, 252, 244), 140)
-    p.line([(0, FLOOR), (OUT_W, FLOOR)], (214, 192, 160), 3)
-    for i, y in enumerate(range(FLOOR + 60, OUT_H, 90)):
-        p.line([(0, y), (OUT_W, y)], (230, 212, 186), 2)
+    W, Hh = (2800, 1920) if LANDSCAPE else (1080, 1920)
+    cx = 540 - X0
+    p = Painter(W, Hh)
+    p.vgrad(0, 0, W, FLOOR, (252, 246, 236), (243, 228, 206))
+    p.vgrad(0, FLOOR, W, Hh, (236, 220, 196), (226, 206, 178))
+    p.glow(cx, 880, 420 * (2.2 if LANDSCAPE else 1), 520, (255, 252, 244), 140)
+    p.line([(0, FLOOR), (W, FLOOR)], (214, 192, 160), 3)
+    for i, y in enumerate(range(FLOOR + 60, Hh, 90)):
+        p.line([(0, y), (W, y)], (230, 212, 186), 2)
     return p.done()
 
 
@@ -351,32 +358,49 @@ class Cam:
     def __init__(self, cx=540.0, cy=960.0, z=1.0):
         self.cx, self.cy, self.z = cx, cy, z
 
+        self.v = self                    # the vertical (design-time) camera this one was derived from
+
     def S(self, x, y):
+        x = 540 + (x - 540) * SPREAD
         return ((x - self.cx) * self.z + OUT_W / 2, (y - self.cy) * self.z + OUT_H / 2)
 
     def fit(self, ww, wh):
         """Keep the view inside a ww x wh world (never show past the painted edges)."""
         self.z = max(self.z, OUT_W / ww, OUT_H / wh)
         hw, hh = OUT_W / 2 / self.z, OUT_H / 2 / self.z
-        self.cx = min(max(self.cx, hw), ww - hw)
+        self.cx = min(max(self.cx, X0 + hw), X0 + ww - hw)
         self.cy = min(max(self.cy, hh), wh - hh)
         return self
 
     def view(self, env_img):
         hw, hh = OUT_W / 2 / self.z, OUT_H / 2 / self.z
-        box = ((self.cx - hw) * BGQ, (self.cy - hh) * BGQ, (self.cx + hw) * BGQ, (self.cy + hh) * BGQ)
+        box = ((self.cx - hw - X0) * BGQ, (self.cy - hh) * BGQ, (self.cx + hw - X0) * BGQ, (self.cy + hh) * BGQ)
         return env_img.resize((OUT_W, OUT_H), Image.BILINEAR, box=box)
+
+
+def landscape_cam(v):
+    """Reframe a vertical shot for 16:9: keep the design's top area (labels) and the floor in view,
+    leave a caption band under the floor, and follow horizontal pans in the spread world."""
+    top = v.cy + (300 - 960) / v.z             # world y at the top of the vertical shot's main content
+    z = (905 - 12) / max(200.0, FLOOR - top)
+    c = Cam(540 + (v.cx - 540) * SPREAD, FLOOR - (905 - OUT_H / 2) / z, z)
+    c.v = v
+    return c
 
 
 def cam_at(keys, t):
     """keys = [(t, cx, cy, z)] with smooth easing between them."""
     if t <= keys[0][0]:
-        return Cam(*keys[0][1:])
-    for (t0, *a), (t1, *b) in zip(keys[:-1], keys[1:]):
-        if t0 <= t <= t1:
-            u = smooth((t - t0) / max(1e-6, t1 - t0))
-            return Cam(*[x + (y - x) * u for x, y in zip(a, b)])
-    return Cam(*keys[-1][1:])
+        c = Cam(*keys[0][1:])
+    elif t >= keys[-1][0]:
+        c = Cam(*keys[-1][1:])
+    else:
+        for (t0, *a), (t1, *b) in zip(keys[:-1], keys[1:]):
+            if t0 <= t <= t1:
+                u = smooth((t - t0) / max(1e-6, t1 - t0))
+                c = Cam(*[x + (y - x) * u for x, y in zip(a, b)])
+                break
+    return landscape_cam(c) if LANDSCAPE else c
 
 
 # ----------------------------------------------------------------------------- frame drawing helpers

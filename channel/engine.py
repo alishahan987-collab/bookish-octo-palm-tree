@@ -249,6 +249,10 @@ def build_audio(ep, total):
         s = int(x0 * SR)
         e = min(n, s + len(seg))
         music[s:e] += seg[: e - s] * env[: e - s, None]
+    for (d0, d1) in getattr(ep, "MUSIC_DROPS", []):     # short music cut-outs that make a line hit
+        tt = np.arange(n) / SR
+        g = np.clip(np.maximum((d0 - tt) / 0.06, (tt - d1) / 0.12), 0.06, 1.0)
+        music *= g[:, None]
     master = SND.mix(n, voice, music, fx, amb)
     return master
 
@@ -259,7 +263,7 @@ def _render_chunk(args):
     ep = EP_CACHE
     chunks = CHUNKS
     tmp = out + ".part.mp4"
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WD.OUT_W}x{WD.OUT_H}",
                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high",
                            "-pix_fmt", "yuv420p", "-g", "120", "-threads", "2", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
     for f in range(f0, f1):
@@ -285,6 +289,8 @@ def render_video(ep, ep_name, total, workers=3, chunk_frames=600):
         if not os.path.exists(out):
             jobs.append((ep_name, i, f0, min(nfr, f0 + chunk_frames), out))
     EP_CACHE, CHUNKS = ep, caption_chunks(ep)
+    for name in {b.env for b in ep.BEATS}:     # paint once before forking workers
+        WD.environment(name)
     print(f"frames {nfr}, chunks to render: {len(jobs)}", flush=True)
     if jobs:
         ctx = mp.get_context("fork")
@@ -307,7 +313,7 @@ def export_storyboard(ep, ep_name, total):
                     f"{n.get('camera', '')} | {n.get('sound', '')} | {b.music} |")
     head = ("| # | Part | Time | Voiceover | Character action / animation | Environment | Camera | Sound effects | Music |\n"
             "|---|---|---|---|---|---|---|---|---|")
-    md = [f"# {ep.TITLE}", "", f"**Length:** {int(total // 60)}:{int(total % 60):02d}  ·  **Format:** 1080×1920, 60 fps, H.264 + AAC", ""]
+    md = [f"# {ep.TITLE}", "", f"**Length:** {int(total // 60)}:{int(total % 60):02d}  ·  **Format:** {WD.OUT_W}×{WD.OUT_H}, 60 fps, H.264 + AAC", ""]
     md += ["## Hook options", ""] + [f"{i}. {h}" for i, h in enumerate(ep.HOOKS, 1)] + ["", f"**Chosen:** {ep.HOOK_CHOICE}", ""]
     md += ["## Script", ""]
     for b in ep.BEATS:
@@ -325,6 +331,8 @@ def export_storyboard(ep, ep_name, total):
 def main():
     ep_name = sys.argv[1]
     ep = importlib.import_module(ep_name)
+    if WD.LANDSCAPE:
+        ep_name += "_16x9"
     os.makedirs(os.path.join(HERE, "build", ep_name), exist_ok=True)
     total = build_timeline(ep)
     print(f"{ep_name}: {len(ep.BEATS)} beats, {total:.1f}s ({int(total // 60)}:{int(total % 60):02d})", flush=True)

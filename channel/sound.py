@@ -211,8 +211,39 @@ def brush(vel, rng):
     return np.convolve(rng.normal(0, 1, len(x)), np.ones(10) / 10, "same") * np.exp(-x * 22) * vel
 
 
+def clap(vel, rng):
+    x = _t(0.18)
+    n = rng.normal(0, 1, len(x))
+    b, a = signal.butter(2, [900 / (SR / 2), 4200 / (SR / 2)], "band")
+    n = signal.lfilter(b, a, n)
+    env = np.exp(-x * 26) + 0.6 * np.exp(-np.clip(x - 0.012, 0, None) * 40) * (x > 0.012)
+    return n * env * vel
+
+
+def synth_bass(f, dur, vel, bright=0.5):
+    """Short saw-like bass note (a few harmonics), punchy decay."""
+    x = _t(dur)
+    out = np.zeros_like(x)
+    for h in range(1, 6):
+        out += np.sin(2 * np.pi * f * h * x) / h * (bright ** (h - 1))
+    return out * np.minimum(1, x / 0.004) * np.exp(-x * (9.0 / max(0.05, dur))) * vel
+
+
+def stab(freqs, dur, vel):
+    x = _t(dur)
+    out = np.zeros_like(x)
+    for f in freqs:
+        for det in (-1.5, 0, 1.5):
+            out += np.sin(2 * np.pi * (f + det) * x) + 0.3 * np.sin(2 * np.pi * 2 * (f + det) * x)
+    return out * np.minimum(1, x / 0.003) * np.exp(-x * 9) * vel / len(freqs)
+
+
+MUSIC_GAIN = 0.11              # music level under the voice (episodes may raise it)
+
 CUES = {
     # name: (bpm, chords (midi), style)
+    "drive":     (122, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "drive"),
+    "thriller":  (116, [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]], "thriller"),
     "mystery":   (70, [[57, 60, 64, 71], [53, 57, 60, 64], [50, 53, 57, 64], [52, 56, 59, 62]], "mystery"),
     "curious":   (96, [[60, 64, 67, 71], [62, 66, 69, 72], [64, 67, 71, 74], [57, 60, 64, 67]], "curious"),
     "discovery": (100, [[62, 66, 69, 76], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 66]], "discovery"),
@@ -277,6 +308,44 @@ def music_cue(name, dur, seed=0):
                 for k in range(4):
                     m = [72, 74, 76, 79, 81][rng.integers(0, 5)]
                     _add(buf, t0 + k * beat + beat / 2, bell(mtof(m), 1.4, 0.03), 0.25)
+        elif style == "drive":              # energetic: four-on-the-floor, claps, 8th bass, 16th arps
+            for k in range(4):
+                _add(buf, t0 + k * beat, kick(0.42), 0)
+                if k in (1, 3):
+                    _add(buf, t0 + k * beat, clap(0.16, rng), 0.05)
+            for k in range(16):
+                _add(buf, t0 + k * beat / 4, hat(0.05 if k % 4 == 2 else 0.022, rng), 0.35)
+            for k in range(8):
+                m = ch[0] - 24 + (12 if k % 2 else 0)
+                _add(buf, t0 + k * beat / 2, synth_bass(mtof(m), beat / 2 * 0.9, 0.16), 0)
+            arp = [0, 1, 2, 3, 2, 1, 2, 3]
+            for k in range(16):
+                m = ch[arp[k % 8]] + 12
+                _add(buf, t0 + k * beat / 4, pluck(mtof(m), 0.25, 0.04 if k % 2 else 0.055), -0.4 + 0.8 * ((k % 4) / 3))
+            if b % 4 == 3:                    # build into the next phrase
+                for k in range(8):
+                    _add(buf, t0 + 2 * beat + k * beat / 4, clap(0.05 + 0.02 * k, rng), 0)
+        elif style == "thriller":           # tense: 16th pulse bass, ticking hats, stabs, swells
+            for k in range(16):
+                m = ch[0] - 24
+                _add(buf, t0 + k * beat / 4, synth_bass(mtof(m), beat / 4 * 0.85, 0.15 if k % 4 == 0 else 0.09, 0.4), 0)
+                _add(buf, t0 + k * beat / 4, hat(0.04 if k % 2 else 0.018, rng), 0.45 if k % 2 else -0.45)
+            for k in (0, 2):
+                _add(buf, t0 + k * beat, kick(0.45), 0)
+            _add(buf, t0 + 2.75 * beat, kick(0.3), 0)
+            _add(buf, t0 + 3 * beat, clap(0.12, rng), 0)
+            if b % 2 == 0:
+                _add(buf, t0, stab([mtof(m + 12) for m in ch[:3]], 0.5, 0.09), -0.2)
+                _add(buf, t0 + 1.5 * beat, stab([mtof(m + 12) for m in ch[:3]], 0.35, 0.06), 0.2)
+            if b % 4 == 3:
+                x = _t(bar)
+                n = rng.normal(0, 1, len(x))
+                sw = np.zeros_like(x)
+                for i in range(0, len(x), 2048):
+                    fc = 400 + 5000 * (i / len(x)) ** 2
+                    bb, aa = signal.butter(2, [fc * 0.7 / (SR / 2), min(0.99, fc * 1.3 / (SR / 2))], "band")
+                    sw[i:i + 2048] = signal.lfilter(bb, aa, n[i:i + 2048])
+                _add(buf, t0, sw * (x / bar) ** 2 * 0.06, 0)
     # gentle room reverb
     L = int(1.8 * SR)
     ir = rng.normal(0, 1, L) * np.exp(-np.arange(L) / SR / 0.55)
@@ -472,7 +541,7 @@ def mix(n, voice, music, fx, amb):
     out = np.zeros((n, 2))
     out[:, 0] = v
     out[:, 1] = v
-    out += music * 0.11 * duck[:, None] + fx + amb
+    out += music * MUSIC_GAIN * duck[:, None] + fx + amb
     peak = np.abs(out).max()
     out = np.tanh(out / max(peak, 1e-6) * 1.4) / np.tanh(1.4) * 0.93
     return out.astype(np.float32)

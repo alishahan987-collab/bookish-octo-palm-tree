@@ -1,10 +1,10 @@
 """Mobile captions: 1-3 words at a time, the spoken word highlighted, key words in brand orange."""
 import re
 from PIL import Image, ImageDraw
-from world import font, FONT_XB, paste, back, clip01
+from world import font, FONT_XB, paste, back, clip01, LANDSCAPE, OUT_W
 
-CAP_Y = 1575
-SIZE = 78
+CAP_Y = 992 if LANDSCAPE else 1575
+SIZE = 64 if LANDSCAPE else 78
 WHITE, YELLOW, ORANGE, INK = (255, 255, 255), (255, 214, 64), (255, 140, 40), (16, 16, 20)
 
 
@@ -56,7 +56,7 @@ def _render(chunk, active):
     space = f.getlength(" ")
     items = [w[0].upper() for w in chunk]
     widths = [f.getlength(x) for x in items]
-    maxw = 920 * 2
+    maxw = (1500 if LANDSCAPE else 920) * 2
     lines, cur, cw = [], [], 0
     for i, wdt in enumerate(widths):
         if cur and cw + space + wdt > maxw:
@@ -97,7 +97,7 @@ def draw(frame, chunks, t, y=CAP_Y):
             s = 0.86 + 0.14 * u
             if s < 0.999:
                 img = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
-            paste(frame, img, 540 - img.width / 2, y - img.height / 2)
+            paste(frame, img, OUT_W / 2 - img.width / 2, y - img.height / 2)
             return
 
 
