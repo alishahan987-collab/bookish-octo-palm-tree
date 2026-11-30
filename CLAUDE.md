@@ -2,7 +2,7 @@
 
 - **Narrator voice for new videos: Fenrir** (Kokoro `am_fenrir`, speed ~1.02, General American) — voice option 3
   from `channel/episodes/voice_options.mp4`. It is the default in `channel/sound.py` (`VOICES["N"]`).
-  Episode 1 (Michael 0.96) and Episode 2 (Michael 1.1) keep Michael; they pin it in their own files.
+  Episodes 2, 3 and 4 use Fenrir. Episode 1 keeps Michael (0.96), pinned in its own file.
 - Brand character: the stickman in `channel/character.py` (white round head, thick black lines, minimal face,
   orange scarf). Keep him identical in every video.
 - Style: code-drawn and crisp; captions 1–3 words with highlighted key words. Use a DIFFERENT look of background

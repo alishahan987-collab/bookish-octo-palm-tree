@@ -41,7 +41,8 @@ HASHTAGS = ["#shorts", "#psychology", "#procrastination", "#productivity", "#bra
 # pacing for a 59 s Short: tight pauses (0.2-0.4 s), narrator at ~161 wpm, exact total length
 LEAD, GAP, TARGET = 0.1, 0.26, 59.0
 FADE_IN, FADE_OUT = 0.08, 0.15
-SND.VOICES["N"] = ("am_michael", 1.1)       # Kokoro American male, en-us (General American)
+LUFS = -14.0
+SND.VOICES["N"] = ("am_fenrir", 1.1)        # Fenrir (channel narrator), en-us General American
 SND.MUSIC_GAIN = 0.17                       # energetic score, still ducked under the voice
 MUSIC_DROPS = [(51.92, 52.5)]  # silence the beat under 'So next time'
 FAST = 1.12                     # final segment: no slow-down at the end
