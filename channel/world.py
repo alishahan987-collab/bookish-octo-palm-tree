@@ -567,10 +567,10 @@ def mark(frame, kind, x, y, t, at, size=90):
             pts.append((x + hx * r / 17, y + hy * r / 17))
         aa.d.polygon(aa.pts(pts), fill=(244, 80, 96))
     elif kind == "?":
-        f = font(FONT_XB, int(r * 2.6))
+        f = font(FONT_XB, max(4, int(r * 2.6)))
         aa.d.text(aa.T(x, y), "?", font=f, fill=(255, 210, 63), anchor="mm", stroke_width=10, stroke_fill=INK)
     elif kind == "!":
-        f = font(FONT_XB, int(r * 2.6))
+        f = font(FONT_XB, max(4, int(r * 2.6)))
         aa.d.text(aa.T(x, y), "!", font=f, fill=(255, 210, 63), anchor="mm", stroke_width=10, stroke_fill=INK)
     aa.done(frame)
 
