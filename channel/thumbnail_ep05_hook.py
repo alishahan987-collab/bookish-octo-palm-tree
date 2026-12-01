@@ -28,9 +28,10 @@ def spiral(d, cx, cy, r, w, col):
 
 
 def main():
-    img = Image.new("RGBA", (W, H), (10, 12, 24, 255))
-    T2.soft(img, 900, 520, 700, 560, (40, 70, 150), 200)                 # phone glow fills the room
-    T2.soft(img, 1340, 420, 360, 360, (120, 170, 255), 170)              # light on his face
+    t = np.linspace(0, 1, H)[:, None, None]                              # viral-style bright background
+    img = Image.fromarray((np.array([255, 214, 40]) * (1 - t) + np.array([255, 150, 20]) * t).repeat(W, axis=1).astype(np.uint8), "RGB").convert("RGBA")
+    T2.soft(img, 1340, 420, 420, 420, (255, 246, 200), 200)              # light on his face
+    T2.soft(img, 860, 560, 260, 380, (255, 255, 255), 120)               # phone glow
 
     # the hypnotized stickman, huge and close
     p = C.P(x=1360, y=1680, scale=6.2, arms=((-118, -92), (22, 12)), mouth="O", mouth_k=0.55, brow_raise=0.9, look=(-0.2, 0), tilt=-4)
@@ -78,12 +79,17 @@ def main():
     img.alpha_composite(L)
 
     # text: 5 MIN (crossed out) -> 3 HOURS?!
-    T2.text_layer(img, (90, 250), "5 MIN", 150, WHITE, anchor="ls", shadow=(0, 0, 0, 160), sh=(6, 8))
+    T2.text_layer(img, (90, 250), "5 MIN", 150, INK, anchor="ls", shadow=(255, 255, 255, 200), sh=(6, 8))
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(L).line([(70 * K, 220 * K), (560 * K, 150 * K)], fill=RED, width=22 * K)
     img.alpha_composite(L)
     T2.sticker_box(img, 345, 470, "3 HOURS?!", 104, -5)
-    T2.text_layer(img, (100, 720), "why you can't stop", 66, YEL, font=WD.FONT_HAND, anchor="ls", shadow=(0, 0, 0, 160), sh=(3, 4), rot=-3)
+    T2.text_layer(img, (100, 720), "why you can't stop", 66, INK, font=WD.FONT_HAND, anchor="ls", shadow=(255, 255, 255, 180), sh=(3, 4), rot=-3)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0))                          # arrow: 5 MIN -> 3 HOURS
+    d = ImageDraw.Draw(L)
+    d.line([(600 * K, 190 * K), (650 * K, 290 * K), (620 * K, 370 * K)], fill=RED, width=18 * K, joint="curve")
+    d.polygon([(585 * K, 345 * K), (655 * K, 350 * K), (612 * K, 410 * K)], fill=RED)
+    img.alpha_composite(L)
 
     out = img.convert("RGB").resize((1920, 1080), Image.LANCZOS)
     out.save(os.path.join(OUT, "thumbnail_hook_1920x1080.jpg"), quality=93, optimize=True)
