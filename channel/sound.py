@@ -247,6 +247,8 @@ CUES = {
     "drive":     (122, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "drive"),
     "quirky":    (128, [[62, 65, 69, 72], [60, 64, 67, 70], [58, 62, 65, 69], [57, 61, 64, 67]], "quirky"),
     "stakes":    (84, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "stakes"),
+    "noirjazz":  (112, [[57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65], [52, 56, 59, 62]], "noirjazz"),
+    "funk":      (108, [[62, 65, 69, 72], [67, 71, 74, 77], [60, 64, 67, 70], [62, 66, 69, 72]], "funk"),
     "thriller_b": (128, [[62, 65, 69, 74], [58, 62, 65, 70], [60, 64, 67, 72], [57, 61, 64, 69]], "thriller"),
     "thriller_c": (104, [[64, 67, 71, 76], [60, 64, 67, 72], [62, 66, 69, 74], [59, 63, 66, 71]], "thriller"),
     "darkdrive": (122, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "drive"),
@@ -332,6 +334,31 @@ def music_cue(name, dur, seed=0):
             if b % 4 == 3:                    # build into the next phrase
                 for k in range(8):
                     _add(buf, t0 + 2 * beat + k * beat / 4, clap(0.05 + 0.02 * k, rng), 0)
+        elif style == "noirjazz":           # walking bass, brushes, rhodes stabs, ride cymbal
+            walk = [0, 3, 5, 7, 8, 7, 5, 3]
+            for k in range(8):
+                _add(buf, t0 + k * beat / 2, pluck(mtof(ch[0] - 24 + walk[k]), beat / 2, 0.16), -0.1)
+            for k in range(8):
+                _add(buf, t0 + k * beat / 2 + (0.06 if k % 2 else 0), hat(0.03 if k % 2 else 0.05, rng), 0.35)
+            for k in (1, 3):
+                _add(buf, t0 + k * beat, brush(0.09, rng), 0.1)
+            for k, off in enumerate((0.5, 2.5)):
+                for m in ch:
+                    _add(buf, t0 + off * beat, epiano(mtof(m + 12), 0.6, 0.035), -0.2 + 0.1 * k)
+            _add(buf, t0, kick(0.3), 0)
+        elif style == "funk":               # syncopated slap bass, claps, guitar-ish chops
+            pat = [0, 0.75, 1.5, 2.0, 2.75, 3.25]
+            for k, at in enumerate(pat):
+                m = ch[0] - 24 + (12 if k % 3 == 2 else 0)
+                _add(buf, t0 + at * beat, synth_bass(mtof(m), 0.2, 0.2, 0.6), 0)
+            for k in (0, 2.5):
+                _add(buf, t0 + k * beat, kick(0.45), 0)
+            for k in (1, 3):
+                _add(buf, t0 + k * beat, clap(0.16, rng), 0.05)
+            for k in range(16):
+                _add(buf, t0 + k * beat / 4, hat(0.04 if k % 2 else 0.02, rng), 0.4)
+            for at in (0.5, 1.5, 2.5, 3.5):
+                _add(buf, t0 + at * beat, stab([mtof(m + 12) for m in ch[1:]], 0.15, 0.06), 0.3)
         elif style == "quirky":             # comedic overthinking: pizzicato bass, staccato plucks, clock ticks
             for k in range(8):
                 m = ch[0] - 12 if k % 2 == 0 else ch[2] - 12

@@ -6,7 +6,8 @@
 - Brand character: the stickman in `channel/character.py` (white round head, thick black lines, minimal face,
   orange scarf). Keep him identical in every video.
 - Style: code-drawn and crisp; captions 1–3 words with highlighted key words. Use a DIFFERENT look of background
-  for each new video (episode 3 used illustrated scenes in `channel/envs3.py`); the stickman never changes.
+  for each new video, never repeating an earlier look (ep2 beige, ep3 illustrated rooms `envs3`, ep4 pastel studio +
+  blueprint `envs4`, ep5 app world `envs5`, ep6 comic-poster palette: classroom/desert/stage `envs6`); the stickman never changes.
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;
   sound effects synced to the action. Keep the pace fast (narrator ~1.1 speed, short pauses, cuts every 2–5 s).
   Target loudness −14 LUFS (`LUFS = -14.0` in the episode file).
