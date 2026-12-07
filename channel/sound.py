@@ -247,6 +247,7 @@ CUES = {
     "drive":     (122, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "drive"),
     "quirky":    (128, [[62, 65, 69, 72], [60, 64, 67, 70], [58, 62, 65, 69], [57, 61, 64, 67]], "quirky"),
     "stakes":    (84, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "stakes"),
+    "horror":    (60, [[45, 46, 52, 58], [44, 45, 51, 57], [45, 48, 51, 56], [43, 44, 50, 56]], "horror"),
     "noirjazz":  (112, [[57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65], [52, 56, 59, 62]], "noirjazz"),
     "funk":      (108, [[62, 65, 69, 72], [67, 71, 74, 77], [60, 64, 67, 70], [62, 66, 69, 72]], "funk"),
     "thriller_b": (128, [[62, 65, 69, 74], [58, 62, 65, 70], [60, 64, 67, 72], [57, 61, 64, 69]], "thriller"),
@@ -334,6 +335,21 @@ def music_cue(name, dur, seed=0):
             if b % 4 == 3:                    # build into the next phrase
                 for k in range(8):
                     _add(buf, t0 + 2 * beat + k * beat / 4, clap(0.05 + 0.02 * k, rng), 0)
+        elif style == "horror":             # low drone, dissonant music-box bells, slow heartbeat, reversed swells
+            x = _t(bar + 0.5)
+            drone = (np.sin(2 * np.pi * mtof(ch[0] - 12) * x) + 0.5 * np.sin(2 * np.pi * mtof(ch[1] - 12) * x * 1.003)) * 0.07
+            _add(buf, t0, drone * np.clip(np.minimum(x / 0.8, (bar + 0.5 - x) / 0.8), 0, 1), 0)
+            for k in range(3):
+                m = [ch[2] + 24, ch[3] + 24, ch[1] + 24][k]
+                _add(buf, t0 + k * beat * 1.3 + rng.uniform(0, 0.15), bell(mtof(m), 2.4, 0.035), rng.uniform(-0.7, 0.7))
+            for k in (0, 2):
+                _add(buf, t0 + k * beat, kick(0.32), 0)
+                _add(buf, t0 + k * beat + 0.22, kick(0.2), 0)
+            if b % 2 == 1:
+                xs = _t(beat * 2)
+                n = rng.normal(0, 1, len(xs))
+                bb, aa = signal.butter(2, [600 / (SR / 2), 2400 / (SR / 2)], "band")
+                _add(buf, t0 + beat * 2, signal.lfilter(bb, aa, n) * (xs / xs[-1]) ** 3 * 0.05, 0)
         elif style == "noirjazz":           # walking bass, brushes, rhodes stabs, ride cymbal
             walk = [0, 3, 5, 7, 8, 7, 5, 3]
             for k in range(8):

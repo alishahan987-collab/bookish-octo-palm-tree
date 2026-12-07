@@ -125,6 +125,8 @@ def build_timeline(ep):
 
 def caption_chunks(ep):
     out = []
+    if not getattr(ep, "CAPTIONS", True):          # episodes can turn captions off
+        return out
     for b in ep.BEATS:
         for ln in b.lines:
             words = CAP.parse_line(ln.text, ln.words, b.start + ln.start)
