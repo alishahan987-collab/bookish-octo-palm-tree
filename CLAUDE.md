@@ -13,4 +13,6 @@
   Target loudness −14 LUFS (`LUFS = -14.0` in the episode file).
 - Deliver both a vertical Short (≤ 3 min, 1080×1920) and a 16:9 version (`ORIENT=landscape`) so it fills
   the screen on YouTube; plus a code-drawn curiosity-gap thumbnail (no AI-looking art).
+- Thumbnail rule (always): the text must make the TOPIC obvious at a glance AND hook (e.g. 'I CAN HEAR YOUR
+  THOUGHTS' + '...and it's terrifying'); max ~3–5 big words, high contrast, never cut off or covering the face.
 - Facts checked with sources; YouTube upload only after the creator approves title, description and visibility.
