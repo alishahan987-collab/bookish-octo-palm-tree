@@ -49,9 +49,9 @@ def main():
     img.alpha_composite(layer, ((mx - 220) * K, (my - 390) * K))
     T2.soft(img, mx, my, 240, 380, (200, 230, 230), 25)
 
-    T2.text_layer(img, (70, 200), "I CAN HEAR", 116, (240, 236, 230), anchor="ls", shadow=(0, 0, 0, 220), sh=(6, 8))
-    T2.sticker_box(img, 370, 340, "YOUR THOUGHTS", 72, -3)
-    T2.text_layer(img, (110, 900), "...and it's terrifying", 72, (230, 120, 120), font=WD.FONT_HAND, anchor="ls", shadow=(0, 0, 0, 220), sh=(3, 4), rot=-3)
+    T2.text_layer(img, (70, 200), "WHAT IF YOU COULD", 78, (240, 236, 230), anchor="ls", shadow=(0, 0, 0, 220), sh=(6, 8))
+    T2.sticker_box(img, 360, 330, "READ MINDS?", 92, -3)
+    T2.text_layer(img, (110, 900), "(you wouldn't want to...)", 72, (230, 120, 120), font=WD.FONT_HAND, anchor="ls", shadow=(0, 0, 0, 220), sh=(3, 4), rot=-3)
 
     out = img.convert("RGB").resize((1920, 1080), Image.LANCZOS)
     os.makedirs(OUT, exist_ok=True)

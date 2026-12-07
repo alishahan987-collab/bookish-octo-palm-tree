@@ -28,7 +28,7 @@ SOURCES = [
     "Epley, Keysar, Van Boven & Gilovich (2004), 'Perspective taking as egocentric anchoring and adjustment', JPSP 87(3), 327–339 (we often misjudge what others think)",
     "Frith & Frith (2006), 'The neural basis of mentalizing', Neuron 50(4), 531–534 (the brain constantly models other minds)",
 ]
-YT_TITLE = "What If You Could Hear Everyone's Thoughts? (A Psychological Thriller)"
+YT_TITLE = "What If You Could Read Everyone's Mind?"
 YT_DESCRIPTION = """Tomorrow morning, you wake up able to hear everyone's thoughts. At first you're unstoppable... until you walk into a crowded mall, and then the thoughts start coming from somewhere you can't identify.
 
 This is fiction — real neuroscience doesn't support hearing other people's thoughts. But some things in it are real:

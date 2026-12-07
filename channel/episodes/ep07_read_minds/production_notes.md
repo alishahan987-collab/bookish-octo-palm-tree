@@ -165,7 +165,7 @@
 
 ## YouTube
 
-**Title:** What If You Could Hear Everyone's Thoughts? (A Psychological Thriller)
+**Title:** What If You Could Read Everyone's Mind?
 
 **Description:**
 
