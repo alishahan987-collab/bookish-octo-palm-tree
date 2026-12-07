@@ -438,7 +438,7 @@ M = "horror"
 shot("m_bathroom", M, ["Then you hear a *familiar* voice.", "Your own."],
      hero=[H(0, ST, x=360, facing=0.5, look=(1, 0), eye_size=1.3)], icons=[dict(k="mirror2", x=780), dict(k="dark", amt=0.4, at=0)],
      sfx=[("familiar", "magic", 0.3)], notes="Bathroom, dark. A familiar voice: his own")
-shot("m_bathroom", M, [("\"Don't turn around.\"", "Don't turn around."), "You *freeze*."],
+shot("m_bathroom", M, [("\"Don't turn around.\"", "Don't turn around."), "You *freeze* in place."],
      hero=[H(0, ST, x=360, facing=0.5, eye_size=1.6, brow_raise=1.0, mouth="O", mouth_k=0.6)],
      icons=[dict(k="mirror2", x=780), dict(k="dark", amt=0.5, at=0), dict(k="float", text="\"Don't turn around.\"", x=540, y=300, at=0.0, size=66)],
      sfx=[(0.0, "riser", 0.4), (("freeze", 0.5), "rec_off", 0.6)], drop=True, notes="'Don't turn around.' He freezes")

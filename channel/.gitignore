@@ -1,2 +1,5 @@
 build/
 __pycache__/
+
+# videos over GitHub's 100 MB limit stay local (sent to the creator directly)
+episodes/ep07_read_minds/*.mp4
