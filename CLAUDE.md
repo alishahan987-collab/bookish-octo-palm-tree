@@ -7,7 +7,8 @@
   orange scarf). Keep him identical in every video.
 - Style: code-drawn and crisp; captions 1–3 words with highlighted key words. Use a DIFFERENT look of background
   for each new video, never repeating an earlier look (ep2 beige, ep3 illustrated rooms `envs3`, ep4 pastel studio +
-  blueprint `envs4`, ep5 app world `envs5`, ep6 comic-poster palette: classroom/desert/stage `envs6`); the stickman never changes.
+  blueprint `envs4`, ep5 app world `envs5`, ep6 comic-poster palette: classroom/desert/stage `envs6`, ep7 moody cinematic `envs7`, ep8 notebook doodle
+  `envs8`); the stickman never changes. Sign-off card: "LOWKEY EXPLAINED."
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;
   sound effects synced to the action. Keep the pace fast (narrator ~1.1 speed, short pauses, cuts every 2–5 s).
   Target loudness −14 LUFS (`LUFS = -14.0` in the episode file).
