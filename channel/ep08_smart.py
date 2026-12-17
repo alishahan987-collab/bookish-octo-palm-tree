@@ -44,6 +44,7 @@ HASHTAGS = ["#psychology", "#dunningkruger", "#intelligence", "#selfimprovement"
 LEAD, GAP, TARGET = 0.08, 0.18, None
 FADE_IN, FADE_OUT = 0.05, 0.8
 LUFS = -14.0
+CAPTIONS = False          # creator asked: no burned-in subtitles
 SND.VOICES["N"] = ("am_fenrir", 1.12)
 SND.MUSIC_GAIN = 0.17
 SND.PREROLL = 0.06
