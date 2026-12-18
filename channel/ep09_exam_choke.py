@@ -324,7 +324,7 @@ shot("px_vault", M, ["In one study, people given a cortisol-like drug an hour be
 
 # ============================================================================= PART 2 THE WORRY TAX (chip_tick)
 M = "chip_tick"
-shot("px_arena", M, ["But there's a second thief.", "*Worry.*"],
+shot("px_arena", M, ["But the second thief is *worry*."],
      hero=[H(0, ST, x=320, look=(1, 0))], icons=[dict(k="ghost", x=760, y=640, at="worry", text="WORRY")],
      sfx=[(("worry", 0.45), "whoosh", 0.35)], notes="A worry ghost floats in")
 shot("px_arena", M, [("\"What if I *fail*?\" \"What will everyone say?\"", "What if I fail? What will everyone say?")],
@@ -356,7 +356,7 @@ shot("px_home", M, ["And you practise in the same room, same chair, same snacks.
      icons=[P("SAME ROOM", x=760, y=360, at="room", size=30), P("SAME CHAIR", x=760, y=470, at="chair", size=30, bg=CYAN),
             P("SAME SNACKS", x=760, y=580, at="snacks", size=30, bg=ORG), dict(k="heart", x=420, y=520, s=0.6, at="loves", rate=1.2)],
      sfx=[("room", "blip", 0.4), ("chair", "blip", 0.4), ("snacks", "blip", 0.4), ("loves", "coin", 0.5)], notes="Context")
-shot("px_sea", M, ["Scuba divers who learned words underwater remembered them *better* underwater than on land."],
+shot("px_sea", M, ["Deep-sea divers who learned words underwater remembered them *better* underwater than on land."],
      hero=[H(0, ST, x=320, look=(1, -0.3)), H("better", C.excited, x=320)],
      icons=[dict(k="study", x=540, y=520, s=0.85, at=0.2, col=CYAN, lines=[("DIVERS 1975", CYAN), ("LEARN UNDERWATER", WHITE), ("RECALL BETTER THERE", GRN)])],
      sfx=[(0.2, "page", 0.5), ("better", "coin", 0.5)], notes="Godden & Baddeley 1975")

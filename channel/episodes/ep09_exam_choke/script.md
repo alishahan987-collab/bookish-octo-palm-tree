@@ -27,7 +27,7 @@ One of them, *cortisol*, makes it harder to pull memories out, even the ones you
 In one study, people given a cortisol-like drug an hour before a memory test recalled fewer words they had learned the day before.
 
 ## PART 2 · The worry tax (0:40–1:15) · music: ticking lo-fi chip
-But there's a second thief. *Worry.*
+But the second thief is *worry*.
 "What if I fail?" "What will everyone say?"
 Those thoughts don't just feel bad. They use up your *working memory*, the mental desk space you need to solve the question.
 And here's the wild part: under pressure, the students with the *strongest* working memory often choke the most,
@@ -37,7 +37,7 @@ because pressure steals exactly what they rely on.
 So why do mocks feel easy?
 During a mock, nothing's at stake. Your desk space is free.
 And you practise in the same room, same chair, same snacks. Memory *loves* context.
-Scuba divers who learned words underwater remembered them better underwater than on land.
+Deep-sea divers who learned words underwater remembered them better underwater than on land.
 Change the room, the clock, the silence… and recall gets harder.
 
 ## PART 4 · How to beat the boss (1:45–2:40) · music: upbeat power-up chiptune
