@@ -230,6 +230,33 @@ def synth_bass(f, dur, vel, bright=0.5):
     return out * np.minimum(1, x / 0.004) * np.exp(-x * (9.0 / max(0.05, dur))) * vel
 
 
+def square(f, dur, vel, duty=0.5, vib=0.0, decay=3.0):
+    x = _t(dur)
+    ph = f * x + (vib * np.sin(2 * np.pi * 5.5 * x) * x if vib else 0)
+    w = np.where((ph % 1.0) < duty, 1.0, -1.0) * 0.5
+    env = np.minimum(1, x / 0.004) * np.exp(-x * decay) * np.minimum(1, (dur - x) / 0.01 + 0.0)
+    return (w * env * vel).astype(np.float32)
+
+
+def tri(f, dur, vel):
+    x = _t(dur)
+    w = 2 * np.abs(2 * ((f * x) % 1.0) - 1) - 1
+    env = np.minimum(1, x / 0.004) * np.minimum(1, np.maximum(0, (dur - x) / 0.02))
+    return (w * env * vel).astype(np.float32)
+
+
+def nz(vel, rng, dur=0.08, decay=40):
+    x = _t(dur)
+    n = np.repeat(rng.choice([-1.0, 1.0], len(x) // 8 + 1), 8)[: len(x)]   # gritty 8-bit noise
+    return (n * np.exp(-x * decay) * vel).astype(np.float32)
+
+
+def chip_kick(vel):
+    x = _t(0.14)
+    f = 160 * np.exp(-x * 30) + 45
+    return (np.where(np.sin(2 * np.pi * np.cumsum(f) / SR) > 0, 1.0, -1.0) * 0.5 * np.exp(-x * 22) * vel).astype(np.float32)
+
+
 def stab(freqs, dur, vel):
     x = _t(dur)
     out = np.zeros_like(x)
@@ -258,8 +285,84 @@ CUES = {
     "curious":   (96, [[60, 64, 67, 71], [62, 66, 69, 72], [64, 67, 71, 74], [57, 60, 64, 67]], "curious"),
     "discovery": (100, [[62, 66, 69, 76], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 66]], "discovery"),
     "emotional": (72, [[53, 57, 60, 64], [57, 60, 64, 67], [55, 59, 62, 67], [48, 52, 55, 59]], "emotional"),
+    # ep09 8-bit set: chiptune square/pulse leads, triangle bass, noise drums (one style per section)
+    "chip_eerie":   (76, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 58, 62, 67], [52, 56, 59, 64]], "chip_eerie"),
+    "chip_boss":    (140, [[57, 60, 63, 69], [56, 59, 62, 68], [57, 60, 64, 69], [53, 56, 60, 65]], "chip_boss"),
+    "chip_tick":    (96, [[62, 65, 69, 72], [58, 62, 65, 69], [60, 63, 67, 70], [57, 60, 64, 67]], "chip_tick"),
+    "chip_water":   (84, [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], "chip_water"),
+    "chip_power":   (150, [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [60, 64, 67, 72]], "chip_power"),
+    "chip_victory": (92, [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [67, 71, 74, 77]], "chip_victory"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
 }
+
+
+def _chip(buf, style, t0, b, ch, beat, rng):
+    """8-bit cues for ep09. Each section gets its own groove so the music keeps changing."""
+    root = ch[0] - 24
+    if style == "chip_eerie":              # slow minor arpeggio with vibrato, triangle drone, sparse noise
+        for k in range(8):
+            m = ch[[0, 2, 1, 3, 2, 1, 3, 2][k]] + 12
+            _add(buf, t0 + k * beat / 2, square(mtof(m), beat / 2 * 0.9, 0.05, 0.25, vib=0.8, decay=2.5), 0.3 if k % 2 else -0.3)
+        _add(buf, t0, tri(mtof(root), 4 * beat * 0.98, 0.16), 0)
+        _add(buf, t0 + 3.5 * beat, nz(0.05, rng, 0.25, 9), 0.2)
+    elif style == "chip_boss":             # fast driving boss fight: 16th tri bass, square stabs, kick/snare
+        for k in range(16):
+            m = root + (12 if k % 4 == 2 else 0) + (1 if (b % 4 == 3 and k >= 12) else 0)
+            _add(buf, t0 + k * beat / 4, tri(mtof(m), beat / 4 * 0.8, 0.2), 0)
+        for k in (0, 1.5, 2, 3):
+            _add(buf, t0 + k * beat, chip_kick(0.5), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, nz(0.18, rng, 0.12, 25), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, nz(0.04, rng, 0.03, 120), 0.4)
+        for k, at in enumerate((0, 0.75, 1.5, 2.5, 3.0)):
+            m = ch[(k + b) % 3] + 12
+            _add(buf, t0 + at * beat, square(mtof(m), 0.18, 0.06, 0.5, decay=8), -0.25)
+    elif style == "chip_tick":             # worry: clock-tick noise, thin 12.5% pulse motif, lazy bass
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, nz(0.07 if k % 2 == 0 else 0.04, rng, 0.02, 200), 0.5 if k % 2 else -0.5)
+        for k, at in enumerate((0, 0.5, 1.5, 2, 3)):
+            m = ch[[3, 2, 1, 2, 0][k]] + 12
+            _add(buf, t0 + at * beat, square(mtof(m), 0.3, 0.05, 0.125, decay=5), 0.1)
+        for k in (0, 2):
+            _add(buf, t0 + k * beat, tri(mtof(root), beat * 1.6, 0.17), 0)
+            _add(buf, t0 + k * beat, chip_kick(0.3), 0)
+        _add(buf, t0 + 3 * beat, nz(0.08, rng, 0.1, 30), 0)
+    elif style == "chip_water":            # underwater: soft triangle arps, detuned echoes, rising bubble blips
+        for k in range(8):
+            m = ch[[0, 1, 2, 3, 2, 3, 1, 2][k]] + 12
+            _add(buf, t0 + k * beat / 2, tri(mtof(m), 0.5, 0.06), -0.4)
+            _add(buf, t0 + k * beat / 2 + 0.11, tri(mtof(m) * 1.004, 0.5, 0.03), 0.4)
+        _add(buf, t0, tri(mtof(root), 4 * beat * 0.98, 0.14), 0)
+        for k in range(3):
+            x = _t(0.12)
+            f = 600 + 2200 * x / 0.12 + rng.uniform(0, 300)
+            blip = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 25) * 0.05
+            _add(buf, t0 + rng.uniform(0, 4 * beat), blip.astype(np.float32), rng.uniform(-0.7, 0.7))
+        _add(buf, t0 + 2 * beat, chip_kick(0.18), 0)
+    elif style == "chip_power":            # power-up: bouncy square melody, octave bass, full drums
+        mel = [0, 2, 3, 2, 1, 2, 3, 1, 0, 3, 2, 1, 2, 3, 2, 3]
+        for k in range(16):
+            if k % 4 != 3:
+                m = ch[mel[(k + 4 * b) % 16]] + 12
+                _add(buf, t0 + k * beat / 4, square(mtof(m), beat / 4 * 0.85, 0.055, 0.25, decay=4), 0.2)
+        for k in range(8):
+            m = root + (12 if k % 2 else 0)
+            _add(buf, t0 + k * beat / 2, tri(mtof(m), beat / 2 * 0.8, 0.2), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, chip_kick(0.45), 0)
+            _add(buf, t0 + k * beat + beat / 2, nz(0.05, rng, 0.03, 120), 0.4)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, nz(0.15, rng, 0.12, 25), 0)
+    elif style == "chip_victory":          # warm ending: broken major-7 arps, held triangle, gentle snare
+        for k in range(12):
+            m = ch[k % 4] + 12 + (12 if k >= 8 else 0)
+            _add(buf, t0 + k * beat / 3, square(mtof(m), 0.6, 0.035, 0.5, vib=0.4, decay=2), -0.3 + 0.05 * (k % 6))
+        _add(buf, t0, tri(mtof(root), 4 * beat * 0.98, 0.16), 0)
+        _add(buf, t0, tri(mtof(ch[2]), 4 * beat * 0.98, 0.05), 0.2)
+        for k in (0, 2):
+            _add(buf, t0 + k * beat, chip_kick(0.25), 0)
+        _add(buf, t0 + 3 * beat, nz(0.06, rng, 0.1, 30), 0)
 
 
 def music_cue(name, dur, seed=0):
@@ -273,6 +376,9 @@ def music_cue(name, dur, seed=0):
         t0 = b * bar
         ch = chords[b % 4]
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
+        if style.startswith("chip"):
+            _chip(buf, style, t0, b, ch, beat, rng)
+            continue
         _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.9, 0.055 if style != "emotional" else 0.04, 0.25), pan=0)
         bx = _t(bar)
         bass = (np.sin(2 * np.pi * mtof(root) * bx) + 0.2 * np.sin(2 * np.pi * 2 * mtof(root) * bx)) * np.minimum(1, bx / 0.03) * np.exp(-bx * 0.5)
@@ -618,6 +724,24 @@ def sfx(name, rng=None):
         wu = sfx("whoosh_up", rng)
         out[: len(wu)] += wu[: len(x)] * 0.4
         return out
+    if name in ("coin", "powerup", "hurt", "blip", "levelup"):   # ep09 8-bit sfx
+        def sq(f0, f1, d, v=0.22, duty=0.5):
+            x = _t(d)
+            f = f0 + (f1 - f0) * x / d
+            ph = np.cumsum(f) / SR
+            return np.where((ph % 1.0) < duty, 1.0, -1.0) * np.exp(-x * 3) * v
+        if name == "coin":
+            return np.concatenate([sq(988, 988, 0.07), sq(1319, 1319, 0.22)])
+        if name == "blip":
+            return sq(880, 1320, 0.06, 0.16, 0.25)
+        if name == "hurt":
+            x = _t(0.35)
+            n = np.repeat(rng.choice([-1.0, 1.0], len(x) // 12 + 1), 12)[: len(x)]
+            return (sq(420, 90, 0.35, 0.2) + n * 0.12 * np.exp(-x * 9))
+        if name == "powerup":
+            return np.concatenate([sq(mtof(m), mtof(m), 0.06, 0.18, 0.25) for m in (60, 64, 67, 72, 76, 79, 84)])
+        if name == "levelup":
+            return np.concatenate([sq(mtof(m), mtof(m), d, 0.2) for m, d in ((72, 0.1), (76, 0.1), (79, 0.1), (84, 0.45))])
     raise ValueError(name)
 
 
