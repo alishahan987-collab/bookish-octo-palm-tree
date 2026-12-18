@@ -326,7 +326,7 @@ shot("px_vault", M, ["In one study, people given a cortisol-like drug an hour be
 M = "chip_tick"
 shot("px_arena", M, ["But there's a second thief.", "*Worry.*"],
      hero=[H(0, ST, x=320, look=(1, 0))], icons=[dict(k="ghost", x=760, y=640, at="worry", text="WORRY")],
-     sfx=[("worry", "whoosh", 0.5)], notes="A worry ghost floats in")
+     sfx=[(("worry", 0.45), "whoosh", 0.35)], notes="A worry ghost floats in")
 shot("px_arena", M, [("\"What if I *fail*?\" \"What will everyone say?\"", "What if I fail? What will everyone say?")],
      hero=[H(0, C.hands_on_head, x=540)],
      icons=[dict(k="tb", text="what if I fail?", at=0.0, size=34), dict(k="tb", text="what will they say?", at="everyone", size=34, dx=120, up=330)],
@@ -348,7 +348,7 @@ shot("px_vault", M, ["because pressure *steals* exactly what they rely on."],
 M = "chip_water"
 shot("px_home", M, ["So why do mocks feel *easy*?"], hero=[H(0, C.confident)], sfx=[(0.0, "whoosh", 0.4)],
      icons=[P("PRACTICE MODE?", y=420, at="easy", bg=GRN, fg=WHITE)], notes="Back in the bedroom")
-shot("px_home", M, ["In a mock, nothing's at *stake*.", "Your desk space is free."],
+shot("px_home", M, ["During a mock, nothing's at *stake*.", "Your desk space is free."],
      hero=[H(0, C.present)], icons=[P("STAKES: 0", y=330, at="stake", bg=CYAN), dict(k="hp", x=540, y=520, s=0.9, frm=1.0, at="free")],
      sfx=[("stake", "blip", 0.5), ("free", "coin", 0.5)], notes="Full bar")
 shot("px_home", M, ["And you practise in the same room, same chair, same snacks.", "Memory *loves* context."],
@@ -356,7 +356,7 @@ shot("px_home", M, ["And you practise in the same room, same chair, same snacks.
      icons=[P("SAME ROOM", x=760, y=360, at="room", size=30), P("SAME CHAIR", x=760, y=470, at="chair", size=30, bg=CYAN),
             P("SAME SNACKS", x=760, y=580, at="snacks", size=30, bg=ORG), dict(k="heart", x=420, y=520, s=0.6, at="loves", rate=1.2)],
      sfx=[("room", "blip", 0.4), ("chair", "blip", 0.4), ("snacks", "blip", 0.4), ("loves", "coin", 0.5)], notes="Context")
-shot("px_sea", M, ["Divers who learned words underwater remembered them *better* underwater than on land."],
+shot("px_sea", M, ["Scuba divers who learned words underwater remembered them *better* underwater than on land."],
      hero=[H(0, ST, x=320, look=(1, -0.3)), H("better", C.excited, x=320)],
      icons=[dict(k="study", x=540, y=520, s=0.85, at=0.2, col=CYAN, lines=[("DIVERS 1975", CYAN), ("LEARN UNDERWATER", WHITE), ("RECALL BETTER THERE", GRN)])],
      sfx=[(0.2, "page", 0.5), ("better", "coin", 0.5)], notes="Godden & Baddeley 1975")
@@ -379,7 +379,7 @@ shot("px_hills", M, ["*One.* Practise like it's real: timed papers, silent room,
 shot("px_hills", M, ["Make the mock feel *scary*, so the exam feels normal."],
      hero=[H(0, C.confident, x=360)], icons=[dict(k="boss", x=760, y=640, s=0.55, at=0.0, hp=0.3), P("BOSS = NORMAL", y=330, at="normal", bg=GRN, fg=WHITE)],
      sfx=[("scary", "hurt", 0.3), ("normal", "coin", 0.5)], notes="The boss shrinks")
-shot("px_hills", M, ["*Two.* Dump the worry.", "Students who spent ten minutes writing about their fears right before a big exam scored *higher*."],
+shot("px_hills", M, ["*Two.* Dump your worries.", "Students who spent ten minutes writing about their fears right before a big exam scored *higher*."],
      hero=[H(0, C.present, x=340)],
      icons=[dict(k="tip", n=2, text=TIPS[1], x=540, y=330, s=0.95, at=-1, on="two"), dict(k="note", x=760, y=660, s=0.9, at="writing", crumple="higher"),
             dict(k="score", label="EXAM", pct=90, col=GRN, x=760, y=660, s=0.7, at=("higher", 0.3))],
@@ -389,10 +389,10 @@ shot("px_hills", M, ["*Three.* Rename the feeling.", "A racing heart doesn't mea
      icons=[dict(k="tip", n=3, text=TIPS[2], x=540, y=330, s=0.95, at=-1, on="three"),
             dict(k="heart", x=760, y=600, s=0.9, at="racing", word="DANGER", word2="READY", ready="ready", rate=3.0)],
      sfx=[("three", "coin", 0.5), ("racing", "heartbeat", 0.5), ("ready", "powerup", 0.5)], notes="Heart: DANGER -> READY")
-shot("px_hills", M, ["Students told this scored higher on GRE *math*."],
+shot("px_hills", M, ["Students told that scored higher on GRE *math*."],
      hero=[H(0, C.excited)], icons=[dict(k="study", x=540, y=520, s=0.85, at=0.0, col=GRN, lines=[("STUDY  2010", GRN), ("STRESS = FUEL", WHITE), ("GRE MATH: HIGHER", YEL)])],
      sfx=[(0.0, "page", 0.4), ("math", "coin", 0.5)], notes="Jamieson et al. 2010")
-shot("px_hills", M, ["*Four.* Test yourself, don't just reread.", "Memories you practise pulling out hold up better under *stress*."],
+shot("px_hills", M, ["Number *four.* Test yourself, don't just reread.", "Memories you practise pulling out hold up better under *stress*."],
      hero=[H(0, C.present, x=340), H("stress", C.confident, x=340)],
      icons=[dict(k="tip", n=4, text=TIPS[3], x=540, y=330, s=0.95, at=-1, on="four"), dict(k="mem", x=760, y=660, s=0.8, at="memories"),
             dict(k="cort", x=760, y=660, s=0.6, at="stress")],

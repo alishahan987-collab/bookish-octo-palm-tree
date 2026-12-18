@@ -35,17 +35,17 @@ because pressure steals exactly what they rely on.
 
 ## PART 3 · Mock vs real (1:15–1:45) · music: underwater ambient chip
 So why do mocks feel easy?
-In a mock, nothing's at stake. Your desk space is free.
+During a mock, nothing's at stake. Your desk space is free.
 And you practise in the same room, same chair, same snacks. Memory *loves* context.
-Divers who learned words underwater remembered them better underwater than on land.
+Scuba divers who learned words underwater remembered them better underwater than on land.
 Change the room, the clock, the silence… and recall gets harder.
 
 ## PART 4 · How to beat the boss (1:45–2:40) · music: upbeat power-up chiptune
 So how do you beat it?
 *One.* Practise like it's real: timed papers, silent room, no phone. Make the mock feel scary, so the exam feels normal.
-*Two.* Dump the worry. Students who spent ten minutes writing about their fears right before a big exam scored higher.
-*Three.* Rename the feeling. A racing heart doesn't mean you're failing; it means your body is *getting ready*. Students told this scored higher on GRE math.
-*Four.* Test yourself, don't just reread. Memories you practise pulling out hold up better under stress.
+*Two.* Dump your worries. Students who spent ten minutes writing about their fears right before a big exam scored higher.
+*Three.* Rename the feeling. A racing heart doesn't mean you're failing; it means your body is *getting ready*. Students told that scored higher on GRE math.
+Number *four.* Test yourself, don't just reread. Memories you practise pulling out hold up better under stress.
 
 ## ENDING (2:40–2:55) · music: warm victory theme
 You don't fail the real exam because you're not smart enough.
