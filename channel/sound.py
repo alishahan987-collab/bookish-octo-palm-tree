@@ -297,6 +297,13 @@ CUES = {
     "summerpop":   (118, [[60, 64, 67, 71], [62, 65, 69, 72], [57, 60, 64, 67], [65, 69, 72, 76]], "summerpop"),
     "lofi_rain":   (78, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 60, 64, 67]], "lofi_rain"),
     "trapdark":    (140, [[56, 59, 63, 66], [54, 58, 61, 65], [52, 56, 59, 63], [51, 54, 58, 61]], "trapdark"),
+    # ep11 'VHS time loop' set: tape-wobble synthwave, a different flavour per section
+    "tape_eerie":   (84, [[57, 60, 64, 71], [53, 57, 60, 67], [50, 53, 57, 64], [52, 56, 59, 66]], "tape_eerie"),
+    "synth_drive":  (112, [[57, 60, 64, 69], [53, 57, 60, 65], [60, 64, 67, 72], [55, 59, 62, 67]], "synth_drive"),
+    "synth_vr":     (100, [[62, 65, 69, 74], [58, 62, 65, 70], [60, 64, 67, 72], [57, 61, 64, 69]], "synth_vr"),
+    "twist_pulse":  (124, [[56, 59, 63, 68], [56, 59, 63, 68], [54, 58, 61, 66], [55, 58, 62, 67]], "twist_pulse"),
+    "dark_tape":    (66, [[45, 48, 52, 55], [44, 47, 51, 54], [41, 45, 48, 52], [43, 46, 50, 53]], "dark_tape"),
+    "warm_resolve": (96, [[60, 64, 67, 71], [65, 69, 72, 76], [57, 60, 64, 67], [67, 71, 74, 77]], "warm_resolve"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -454,6 +461,98 @@ def _chip(buf, style, t0, b, ch, beat, rng):
         _add(buf, t0 + 3 * beat, nz(0.06, rng, 0.1, 30), 0)
 
 
+EP11 = ("tape_eerie", "synth_drive", "synth_vr", "twist_pulse", "dark_tape", "warm_resolve")
+
+
+def saw(f, dur, vel, cut=1800.0, wow=0.0, rng=None):
+    """Band-limited-ish saw through a low-pass, with optional tape wow (slow pitch wobble)."""
+    x = _t(dur)
+    ff = f * (1 + wow * np.sin(2 * np.pi * 0.7 * x + (rng.uniform(0, 6) if rng is not None else 0)))
+    ph = np.cumsum(ff) / SR
+    s = 2 * (ph % 1.0) - 1
+    b, a = signal.butter(2, min(0.99, cut / (SR / 2)), "low")
+    return (signal.lfilter(b, a, s) * vel).astype(np.float32)
+
+
+def rev_swell(dur, vel, rng, lo=600, hi=7000):
+    """Reverse-cymbal style noise swell that rises into the next downbeat."""
+    x = _t(dur)
+    n = rng.normal(0, 1, len(x))
+    b, a = signal.butter(2, [lo / (SR / 2), min(0.99, hi / (SR / 2))], "band")
+    return (signal.lfilter(b, a, n) * (x / dur) ** 3 * vel).astype(np.float32)
+
+
+def snare(vel, rng):
+    x = _t(0.25)
+    body = np.sin(2 * np.pi * 190 * x) * np.exp(-x * 30)
+    n = rng.normal(0, 1, len(x))
+    b, a = signal.butter(2, [1500 / (SR / 2), 9000 / (SR / 2)], "band")
+    return ((0.6 * body + signal.lfilter(b, a, n) * np.exp(-x * 16)) * vel).astype(np.float32)
+
+
+def _ep11(buf, style, t0, b, ch, beat, rng):
+    """VHS time-loop cues for ep11 (synthwave + tape)."""
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "tape_eerie":              # hook: wobbling detuned pad, reverse swells, sparse glassy bell
+        for m in ch:
+            _add(buf, t0, saw(mtof(m), bar + 0.6, 0.035, 900, 0.006, rng) * np.clip(np.minimum(_t(bar + 0.6) / 0.6, (bar + 0.6 - _t(bar + 0.6)) / 0.5), 0, 1), rng.uniform(-0.5, 0.5))
+        _add(buf, t0, sub808(mtof(root), bar, 0.10), 0)
+        _add(buf, t0 + bar - 1.2 * beat, rev_swell(1.2 * beat, 0.05, rng), 0)
+        for k in (0, 3, 6):
+            _add(buf, t0 + k * beat / 2, bell(mtof(ch[(k + b) % 4] + 12), 1.6, 0.05), 0.4 * (-1) ** k)
+    elif style == "synth_drive":           # clues: 16th saw arp, pumping 8th bass, kick + gated snare
+        for k in range(16):
+            m = ch[k % 4] + (12 if (k // 4) % 2 else 0)
+            _add(buf, t0 + k * beat / 4, saw(mtof(m), beat / 4 * 0.8, 0.05, 2600) * np.exp(-_t(beat / 4 * 0.8) * 10), 0.35 * math.sin(k))
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, saw(mtof(root), beat / 2 * 0.85, 0.12, 500) * np.exp(-_t(beat / 2 * 0.85) * 4), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, snare(0.22, rng), 0)
+            _add(buf, t0 + k * beat + beat / 2, hat(0.07, rng), 0.3)
+    elif style == "synth_vr":              # virtual rooms: half-time, glassy triangle arps, rimshot clock
+        for k in range(8):
+            m = ch[[0, 2, 1, 3, 2, 0, 3, 1][k]] + 12
+            _add(buf, t0 + k * beat / 2, tri(mtof(m), beat * 0.9, 0.07), 0.5 * math.sin(k * 1.3))
+            _add(buf, t0 + k * beat / 2 + beat * 0.75, tri(mtof(m), beat * 0.6, 0.025), -0.5 * math.sin(k * 1.3))
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.6, 0.035, 0.4), 0)
+        _add(buf, t0, sub808(mtof(root), bar * 0.9, 0.11), 0)
+        _add(buf, t0, kick(0.4), 0)
+        _add(buf, t0 + 2 * beat, snare(0.16, rng), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat + beat / 2, nz(0.05, rng, 0.03, 120), 0.4)
+    elif style == "twist_pulse":           # twist: driving minor pulse, rising swell every 2 bars, stabs
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, saw(mtof(root + 12), beat / 4 * 0.7, 0.07, 900 + 300 * (k % 4)) * np.exp(-_t(beat / 4 * 0.7) * 12), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            _add(buf, t0 + k * beat + beat / 2, hat(0.09, rng), 0.25)
+        _add(buf, t0, stab([mtof(m) for m in ch], beat * 0.5, 0.06), 0)
+        _add(buf, t0 + 2.5 * beat, stab([mtof(m) for m in ch], beat * 0.4, 0.05), 0)
+        if b % 2 == 1:
+            _add(buf, t0 + bar - 2 * beat, rev_swell(2 * beat, 0.07, rng), 0)
+    elif style == "dark_tape":             # dark side: low tape drone, slow heartbeat, dissonant detuned bells
+        _add(buf, t0, saw(mtof(root), bar + 0.5, 0.10, 300, 0.01, rng), 0)
+        _add(buf, t0, saw(mtof(root + 7) * 1.006, bar + 0.5, 0.05, 400, 0.012, rng), 0.3)
+        for k in (0, 2):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            _add(buf, t0 + k * beat + 0.22, kick(0.28), 0)
+        _add(buf, t0 + 1.5 * beat, bell(mtof(ch[3] + 13), 2.0, 0.04), -0.5)
+        _add(buf, t0 + bar - beat, rev_swell(beat, 0.04, rng, 300, 3000), 0)
+    elif style == "warm_resolve":          # answer: warm major pads, bright arp, soft kick, clap
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.8, 0.05, 0.35), 0)
+        _add(buf, t0, sub808(mtof(root), bar * 0.95, 0.09), 0)
+        for k in range(8):
+            m = ch[[0, 1, 2, 3, 2, 1, 2, 3][k]] + 12
+            _add(buf, t0 + k * beat / 2, pluck(mtof(m), beat, 0.06), 0.4 * math.sin(k))
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.32), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.12, rng), 0)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -467,6 +566,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP11:
+            _ep11(buf, style, t0, b, ch, beat, rng)
             continue
         if style in ("darkpop", "summerpop", "lofi_rain", "trapdark", "indie_hope", "musicbox"):
             _ep10(buf, style, t0, b, ch, beat, rng)
@@ -835,6 +937,35 @@ def sfx(name, rng=None):
     if name == "skid":
         x = _t(0.6)
         return np.sin(2 * np.pi * (900 + 300 * np.sin(x * 60)) * x) * rng.uniform(0.6, 1, len(x)) * np.exp(-x * 4) * 0.12
+    if name == "rewind":                     # ep11: VHS rewind - sped-up chirps over motor whine
+        x = _t(1.1)
+        whine = np.sin(2 * np.pi * np.cumsum(900 + 1400 * x / 1.1 + 200 * np.sin(x * 40)) / SR) * 0.08
+        n = rng.normal(0, 1, len(x))
+        chirp = np.zeros_like(x)
+        for i in range(0, len(x), 1400):
+            f = rng.uniform(1500, 5000)
+            b, a = signal.butter(2, [f * 0.8 / (SR / 2), min(0.99, f * 1.2 / (SR / 2))], "band")
+            chirp[i:i + 1400] = signal.lfilter(b, a, n[i:i + 1400]) * rng.uniform(0.2, 1)
+        return (whine + chirp * 0.25) * np.minimum(1, x / 0.05) * np.minimum(1, (1.1 - x) / 0.1)
+    if name == "vhs":                        # tape click + motor spin-up
+        x = _t(0.6)
+        click = rng.normal(0, 1, len(x)) * np.exp(-x * 120) * 0.5
+        mot = np.sin(2 * np.pi * np.cumsum(60 + 60 * np.minimum(1, x / 0.4)) / SR) * 0.12 * np.minimum(1, x / 0.1) * np.exp(-np.maximum(0, x - 0.4) * 8)
+        return click + mot
+    if name == "static":                     # TV static burst
+        x = _t(0.45)
+        return lp(rng.normal(0, 1, len(x)), 2) * 0.22 * np.minimum(1, x / 0.01) * np.exp(-x * 5)
+    if name == "glitch":                     # digital stutter
+        x = _t(0.35)
+        seg = np.sin(2 * np.pi * 620 * x[:900]) * 0.2
+        out = np.concatenate([seg, np.zeros(500), seg * 0.8, rng.normal(0, 0.15, 700), seg[:600] * 0.6])
+        return out
+    if name == "land":                       # feet landing after a jump
+        x = _t(0.3)
+        return (np.sin(2 * np.pi * np.cumsum(70 + 60 * np.exp(-x * 30)) / SR) * np.exp(-x * 18) + lp(rng.normal(0, 1, len(x)), 30) * np.exp(-x * 30)) * 0.45
+    if name == "zap":                        # electrode zap
+        x = _t(0.5)
+        return np.sign(np.sin(2 * np.pi * (180 + 40 * np.sin(x * 90)) * x)) * rng.uniform(0.5, 1, len(x)) * np.exp(-x * 7) * 0.12
     if name in ("coin", "powerup", "hurt", "blip", "levelup"):   # ep09 8-bit sfx
         def sq(f0, f1, d, v=0.22, duty=0.5):
             x = _t(d)
