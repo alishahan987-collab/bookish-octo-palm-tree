@@ -292,8 +292,97 @@ CUES = {
     "chip_water":   (84, [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], "chip_water"),
     "chip_power":   (150, [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [60, 64, 67, 72]], "chip_power"),
     "chip_victory": (92, [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [67, 71, 74, 77]], "chip_victory"),
+    # ep10 'filter vs reality' set (one per section, none reused from earlier episodes)
+    "darkpop":     (100, [[57, 60, 64, 67], [53, 57, 60, 64], [50, 53, 57, 60], [52, 55, 59, 62]], "darkpop"),
+    "summerpop":   (118, [[60, 64, 67, 71], [62, 65, 69, 72], [57, 60, 64, 67], [65, 69, 72, 76]], "summerpop"),
+    "lofi_rain":   (78, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 60, 64, 67]], "lofi_rain"),
+    "trapdark":    (140, [[56, 59, 63, 66], [54, 58, 61, 65], [52, 56, 59, 63], [51, 54, 58, 61]], "trapdark"),
+    "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
+    "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
 }
+
+
+def strum(f, dur, vel, rng):
+    """Karplus-Strong plucked string (guitar-ish)."""
+    n = int(dur * SR)
+    per = max(2, int(SR / f))
+    buf = rng.uniform(-1, 1, per)
+    out = np.zeros(n, np.float32)
+    for i in range(n):
+        out[i] = buf[i % per]
+        buf[i % per] = 0.5 * (buf[i % per] + buf[(i + 1) % per]) * 0.996
+    return out * vel
+
+
+def sub808(f, dur, vel, glide=0.0):
+    x = _t(dur)
+    ff = f * (1 + glide * np.exp(-x * 12))
+    ph = np.cumsum(ff) / SR
+    return (np.tanh(1.6 * np.sin(2 * np.pi * ph)) * np.exp(-x * 1.8) * vel).astype(np.float32)
+
+
+def _ep10(buf, style, t0, b, ch, beat, rng):
+    """Filter-vs-reality cues for ep10."""
+    root = ch[0] - 24
+    if style == "darkpop":                 # hook: minor, sub pulse, finger snaps, filtered pluck motif
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, sub808(mtof(root), beat / 2 * 0.9, 0.16 if k % 2 == 0 else 0.08), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, clap(0.11, rng), 0.15)
+        for k, at in enumerate((0, 0.75, 1.5, 2.5, 3.25)):
+            _add(buf, t0 + at * beat, pluck(mtof(ch[(k * 3) % 4] + 12), 0.4, 0.06), -0.3 + 0.15 * k)
+        _add(buf, t0, pad([mtof(m) for m in ch], 4 * beat + 0.5, 0.03, 0.15), 0)
+    elif style == "summerpop":             # perfect life: bright house-pop, four on the floor, offbeat stabs, claps
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            _add(buf, t0 + k * beat + beat / 2, stab([mtof(m + 12) for m in ch[1:]], 0.16, 0.05), 0.2)
+            _add(buf, t0 + k * beat + beat / 2, hat(0.05, rng), 0.4)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, clap(0.14, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, synth_bass(mtof(root + (12 if k % 2 else 0)), beat / 2 * 0.8, 0.12, 0.6), 0)
+        for k in range(16):
+            if k % 3 != 2:
+                _add(buf, t0 + k * beat / 4, pluck(mtof(ch[(k + b) % 4] + 24), 0.15, 0.03), 0.5 if k % 2 else -0.5)
+    elif style == "lofi_rain":             # reality: dusty detuned keys, lazy boom-bap, vinyl crackle + rain hiss
+        for k, m in enumerate(ch):
+            _add(buf, t0 + 0.04 * k + rng.uniform(0, 0.02), epiano(mtof(m) * (1 + rng.uniform(-0.004, 0.004)), 3.0, 0.06), -0.2 + 0.13 * k)
+        for at, g in ((0, 0.35), (1.6, 0.22), (2.5, 0.3)):
+            _add(buf, t0 + at * beat, kick(g), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat + 0.03, brush(0.12, rng), 0)
+        x = _t(4 * beat)
+        crack = (rng.random(len(x)) < 0.0009) * rng.uniform(-0.5, 0.5, len(x))
+        hiss = np.convolve(rng.normal(0, 1, len(x)), np.ones(6) / 6, "same") * 0.012
+        _add(buf, t0, (crack * 0.25 + hiss).astype(np.float32), 0)
+        _add(buf, t0, synth_bass(mtof(root), 4 * beat * 0.9, 0.09, 0.2), 0)
+    elif style == "trapdark":              # dark part: gliding 808, hi-hat rolls, sparse dark bell
+        for at, gl in ((0, 0.0), (1.5, 0.4), (2.75, 0.0)):
+            _add(buf, t0 + at * beat, sub808(mtof(root), beat * 1.3, 0.22, gl), 0)
+        _add(buf, t0 + 2 * beat, clap(0.16, rng), 0)
+        for k in range(16 if b % 2 else 8):
+            step = beat / 4 if b % 2 else beat / 2
+            _add(buf, t0 + k * step, hat(0.04 if k % 2 else 0.025, rng), 0.35)
+        if b % 2:
+            for k in range(6):
+                _add(buf, t0 + 3.25 * beat + k * beat / 8, hat(0.03, rng), 0.35)
+        _add(buf, t0, bell(mtof(ch[3] + 12), 2.5, 0.04), -0.3)
+    elif style == "indie_hope":            # way out: strummed 'guitar', light kick + shaker, warm
+        for k, at in enumerate((0, 0.5, 1.5, 2, 2.5, 3.5)):
+            for j, m in enumerate(ch):
+                _add(buf, t0 + at * beat + j * 0.012, strum(mtof(m), 0.7, 0.05 if k % 2 == 0 else 0.035, rng), -0.2 + 0.1 * j)
+        for k in (0, 2):
+            _add(buf, t0 + k * beat, kick(0.3), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, brush(0.05, rng), 0.4)
+        _add(buf, t0, synth_bass(mtof(root), 4 * beat * 0.9, 0.1, 0.25), 0)
+    elif style == "musicbox":              # ending: music box over soft pad
+        for k in range(8):
+            m = ch[[0, 2, 3, 2, 1, 2, 3, 2][k]] + 24
+            _add(buf, t0 + k * beat / 2, bell(mtof(m), 1.6, 0.05), -0.3 + 0.08 * k)
+        _add(buf, t0, pad([mtof(m) for m in ch], 4 * beat + 0.6, 0.04, 0.2), 0)
+        _add(buf, t0, synth_bass(mtof(root), 4 * beat * 0.9, 0.08, 0.15), 0)
 
 
 def _chip(buf, style, t0, b, ch, beat, rng):
@@ -378,6 +467,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in ("darkpop", "summerpop", "lofi_rain", "trapdark", "indie_hope", "musicbox"):
+            _ep10(buf, style, t0, b, ch, beat, rng)
             continue
         _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.9, 0.055 if style != "emotional" else 0.04, 0.25), pan=0)
         bx = _t(bar)
@@ -724,6 +816,25 @@ def sfx(name, rng=None):
         wu = sfx("whoosh_up", rng)
         out[: len(wu)] += wu[: len(x)] * 0.4
         return out
+    if name == "engine":                     # ep10: sports-car rev
+        x = _t(1.4)
+        f = 55 + 70 * np.minimum(1, x / 0.5) ** 0.7 - 20 * np.maximum(0, x - 0.8)
+        ph = np.cumsum(f) / SR
+        saw = 2 * (ph % 1.0) - 1
+        return lp(saw, 12) * np.minimum(1, x / 0.05) * np.exp(-np.maximum(0, x - 0.9) * 4) * 0.35
+    if name == "bikebell":
+        x = _t(0.9)
+        return (np.sin(2 * np.pi * 2300 * x) + 0.6 * np.sin(2 * np.pi * 3170 * x)) * np.exp(-x * 6) * 0.18
+    if name == "notif":
+        x = _t(0.35)
+        return np.concatenate([np.sin(2 * np.pi * 1568 * x[:3000]) * np.exp(-x[:3000] * 30), np.sin(2 * np.pi * 2093 * x) * np.exp(-x * 14)]) * 0.25
+    if name == "rain":
+        x = _t(2.5)
+        n = rng.normal(0, 1, len(x))
+        return lp(n, 4) * 0.05 * np.minimum(1, x / 0.3) * np.minimum(1, (2.5 - x) / 0.4)
+    if name == "skid":
+        x = _t(0.6)
+        return np.sin(2 * np.pi * (900 + 300 * np.sin(x * 60)) * x) * rng.uniform(0.6, 1, len(x)) * np.exp(-x * 4) * 0.12
     if name in ("coin", "powerup", "hurt", "blip", "levelup"):   # ep09 8-bit sfx
         def sq(f0, f1, d, v=0.22, duty=0.5):
             x = _t(d)
