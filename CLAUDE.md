@@ -10,7 +10,7 @@
 - Style: code-drawn and crisp; captions 1–3 words with highlighted key words. Use a DIFFERENT look of background
   for each new video, never repeating an earlier look (ep2 beige, ep3 illustrated rooms `envs3`, ep4 pastel studio +
   blueprint `envs4`, ep5 app world `envs5`, ep6 comic-poster palette: classroom/desert/stage `envs6`, ep7 moody cinematic `envs7`, ep8 notebook doodle
-  `envs8`, ep9 8-bit game world `envs9` + chiptune, ep10 filter-vs-reality `envs10`, ep11 VHS time-loop `envs11` + synthwave/tape music); the stickman never changes. Sign-off card: "LOWKEY EXPLAINED."
+  `envs8`, ep9 8-bit game world `envs9` + chiptune, ep10 filter-vs-reality `envs10`, ep11 VHS time-loop `envs11` + synthwave/tape music, ep12 New-Year-vs-January calendar world `envs12` + party/winter/training/anthem music; active rig now in `motion.py`); the stickman never changes. Sign-off card: "LOWKEY EXPLAINED."
 - EVERY new video gets its own unique style (visual look AND sound palette never reused from earlier
   episodes). Background music must keep changing within the video, section to section, in a smooth, good way.
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;

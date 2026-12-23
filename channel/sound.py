@@ -15,8 +15,8 @@ SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "build", "tts")
 os.makedirs(CACHE, exist_ok=True)
-KOKORO_DIR = os.environ.get("KOKORO_DIR", "/tmp/claude-0/-home-user-bookish-octo-palm-tree/"
-                            "a014b4f3-0de3-5f09-b465-e24ff547bf22/scratchpad/kokoro")
+KOKORO_DIR = os.environ.get("KOKORO_DIR") or next((d for d in (os.path.expanduser("~/.cache/kokoro"),
+                            "/tmp/claude-0/s/724128305494/scratchpad/kokoro") if os.path.exists(d)), os.path.expanduser("~/.cache/kokoro"))
 # Narrator chosen by the creator for new videos (from episode 3 on): Fenrir — deeper, calm storyteller.
 VOICES = {"N": ("am_fenrir", 1.02), "C": ("am_puck", 1.04), "M": ("af_heart", 1.0), "F": ("am_liam", 1.05)}
 
@@ -304,6 +304,13 @@ CUES = {
     "twist_pulse":  (124, [[56, 59, 63, 68], [56, 59, 63, 68], [54, 58, 61, 66], [55, 58, 62, 67]], "twist_pulse"),
     "dark_tape":    (66, [[45, 48, 52, 55], [44, 47, 51, 54], [41, 45, 48, 52], [43, 46, 50, 53]], "dark_tape"),
     "warm_resolve": (96, [[60, 64, 67, 71], [65, 69, 72, 76], [57, 60, 64, 67], [67, 71, 74, 77]], "warm_resolve"),
+    # ep12 'New Year, real January' set
+    "nye_party":     (124, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], "nye_party"),
+    "newme_pop":     (118, [[62, 66, 69, 74], [59, 62, 66, 71], [55, 59, 62, 67], [57, 61, 64, 69]], "newme_pop"),
+    "winter_keys":   (74, [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62]], "winter_keys"),
+    "twist_boom":    (92, [[58, 62, 65, 69], [55, 58, 62, 65], [60, 63, 67, 70], [53, 57, 60, 63]], "twist_boom"),
+    "training":      (128, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [60, 64, 67, 72]], "training"),
+    "anthem":        (120, [[60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77]], "anthem"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -553,6 +560,95 @@ def _ep11(buf, style, t0, b, ch, beat, rng):
                 _add(buf, t0 + k * beat, clap(0.12, rng), 0)
 
 
+EP12 = ("nye_party", "newme_pop", "winter_keys", "twist_boom", "training", "anthem")
+
+
+def jingle(vel, rng):
+    """Sleigh-bell-ish shaker: bright noise bursts with a metallic ring."""
+    x = _t(0.18)
+    n = rng.normal(0, 1, len(x))
+    b, a = signal.butter(2, [5000 / (SR / 2), 0.98], "band")
+    ring = np.sin(2 * np.pi * 6200 * x) * 0.3 + np.sin(2 * np.pi * 7900 * x) * 0.2
+    return ((signal.lfilter(b, a, n) * 0.7 + ring) * np.exp(-x * 26) * vel).astype(np.float32)
+
+
+def brass(freqs, dur, vel):
+    """Bright brass-like stab (saw stack with a filter swell)."""
+    x = _t(dur)
+    out = np.zeros_like(x)
+    for f in freqs:
+        ph = f * x
+        out += 2 * (ph % 1.0) - 1
+    b, a = signal.butter(2, 2200 / (SR / 2), "low")
+    env = np.minimum(1, x / 0.03) * np.exp(-x * 2.5)
+    return (signal.lfilter(b, a, out / len(freqs)) * env * vel).astype(np.float32)
+
+
+def _ep12(buf, style, t0, b, ch, beat, rng):
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "nye_party":               # countdown party: four-on-floor, jingles, piano house stabs, claps
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            _add(buf, t0 + k * beat + beat / 2, stab([mtof(m) for m in ch], beat * 0.4, 0.06), 0.1)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.16, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2 + beat / 4, jingle(0.07, rng), 0.5 * (-1) ** k)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, synth_bass(mtof(root + (12 if k % 2 else 0)), beat / 2 * 0.9, 0.11), 0)
+        _add(buf, t0, bell(mtof(ch[3] + 12), 1.2, 0.04), -0.4)
+    elif style == "newme_pop":             # 'new me' optimism: bouncy bass, plucked hook, handclaps, shaker
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.15, rng), 0)
+            _add(buf, t0 + k * beat + beat / 2, hat(0.06, rng), 0.3)
+        hook = [0, 2, 1, 3, 2, 1, 0, 2]
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, pluck(mtof(ch[hook[k]] + 12), beat * 0.6, 0.07), 0.3 * math.sin(k))
+        for k in (0, 1.5, 2, 3.5):
+            _add(buf, t0 + k * beat, synth_bass(mtof(root), beat * 0.45, 0.12), 0)
+    elif style == "winter_keys":           # cold reality: sparse felt piano, airy pad, soft low pulse
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.8, 0.035, 0.15), 0)
+        for k, j in ((0, 0), (1.5, 2), (2.5, 1), (3, 3)):
+            _add(buf, t0 + k * beat, piano(mtof(ch[j] + 12), 2.2, 0.07), 0.3 * (j - 1.5))
+        _add(buf, t0, piano(mtof(root + 12), 3.0, 0.06), 0)
+        _add(buf, t0 + 2 * beat, nz(0.02, rng, 0.4, 6), 0.6)
+    elif style == "twist_boom":            # twist: boom-bap, dusty chord stabs, sub hits
+        for k, v in ((0, 0.5), (2.5, 0.4)):
+            _add(buf, t0 + k * beat, kick(v), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, clap(0.18, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.05 + 0.03 * (k % 2), rng), 0.25)
+        _add(buf, t0, epiano(mtof(ch[1] + 12), 1.4, 0.06), -0.2)
+        _add(buf, t0, epiano(mtof(ch[3] + 12), 1.4, 0.05), 0.2)
+        _add(buf, t0, sub808(mtof(root), bar * 0.6, 0.12), 0)
+    elif style == "training":              # training montage: driving drums, brass stabs, octave bass, riser every 2 bars
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.55), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, snare(0.24, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2 + beat / 4, hat(0.07, rng), 0.3)
+            _add(buf, t0 + k * beat / 2, synth_bass(mtof(root + (12 if k % 2 else 0)), beat / 2 * 0.85, 0.12), 0)
+        _add(buf, t0, brass([mtof(m) for m in ch[:3]], beat * 1.2, 0.07), 0)
+        _add(buf, t0 + 2.5 * beat, brass([mtof(m) for m in ch[:3]], beat * 0.5, 0.05), 0)
+        if b % 2 == 1:
+            _add(buf, t0 + bar - 2 * beat, rev_swell(2 * beat, 0.05, rng), 0)
+    elif style == "anthem":                # finish: big major anthem, bells, brass, stomps
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.8, 0.05, 0.4), 0)
+        _add(buf, t0, brass([mtof(m) for m in ch[:3]], bar * 0.9, 0.06), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.2, rng), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, bell(mtof(ch[k % 4] + 24), 1.0, 0.04), 0.4 * (-1) ** k)
+        _add(buf, t0, sub808(mtof(root), bar * 0.9, 0.1), 0)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -566,6 +662,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP12:
+            _ep12(buf, style, t0, b, ch, beat, rng)
             continue
         if style in EP11:
             _ep11(buf, style, t0, b, ch, beat, rng)
@@ -937,6 +1036,41 @@ def sfx(name, rng=None):
     if name == "skid":
         x = _t(0.6)
         return np.sin(2 * np.pi * (900 + 300 * np.sin(x * 60)) * x) * rng.uniform(0.6, 1, len(x)) * np.exp(-x * 4) * 0.12
+    if name == "firework":                   # ep12: launch whistle + boom + crackle
+        x = _t(2.2)
+        out = np.zeros_like(x)
+        n1 = int(0.7 * SR)
+        xx = x[:n1]
+        out[:n1] += np.sin(2 * np.pi * np.cumsum(1200 + 1600 * xx / 0.7) / SR) * 0.06 * (xx / 0.7)
+        xb = x[n1:] - 0.7
+        out[n1:] += np.sin(2 * np.pi * np.cumsum(50 + 60 * np.exp(-xb * 10)) / SR) * np.exp(-xb * 4) * 0.6
+        nz_ = rng.normal(0, 1, len(xb)) * (rng.random(len(xb)) < 0.004) * 3
+        out[n1:] += lp(nz_, 3) * np.exp(-xb * 1.5) * 0.5
+        return out
+    if name == "crunch":                     # snow footstep
+        x = _t(0.16)
+        return lp(rng.normal(0, 1, len(x)), 3) * (rng.random(len(x)) < 0.3) * np.exp(-x * 25) * 0.5
+    if name == "thud":                       # body hits the ice
+        x = _t(0.5)
+        return (np.sin(2 * np.pi * np.cumsum(55 + 50 * np.exp(-x * 25)) / SR) * np.exp(-x * 9) + lp(rng.normal(0, 1, len(x)), 20) * np.exp(-x * 25) * 0.8) * 0.6
+    if name == "whistle":                    # coach whistle
+        x = _t(0.5)
+        trill = 1 + 0.5 * (np.sin(2 * np.pi * 34 * x) > 0)
+        return np.sin(2 * np.pi * np.cumsum(2700 + 60 * np.sin(2 * np.pi * 34 * x)) / SR) * trill * 0.09 * np.minimum(1, x / 0.02) * np.minimum(1, (0.5 - x) / 0.05)
+    if name == "flip":                       # calendar page flip
+        x = _t(0.32)
+        n = rng.normal(0, 1, len(x))
+        b, a = signal.butter(2, [900 / (SR / 2), 6000 / (SR / 2)], "band")
+        return signal.lfilter(b, a, n) * np.sin(np.pi * x / 0.32) ** 2 * 0.35
+    if name == "cheer":                      # party crowd 'yeah!'
+        x = _t(1.6)
+        out = np.zeros_like(x)
+        for k in range(14):
+            f0 = rng.uniform(260, 620)
+            ph = np.cumsum(f0 * (1 + 0.12 * np.sin(x * rng.uniform(3, 7)))) / SR
+            out += np.tanh(2 * np.sin(2 * np.pi * ph)) * rng.uniform(0.4, 1)
+        n = lp(rng.normal(0, 1, len(x)), 4)
+        return (out / 14 * 0.25 + n * 0.08) * np.minimum(1, x / 0.08) * np.exp(-np.maximum(0, x - 0.6) * 2.5)
     if name == "rewind":                     # ep11: VHS rewind - sped-up chirps over motor whine
         x = _t(1.1)
         whine = np.sin(2 * np.pi * np.cumsum(900 + 1400 * x / 1.1 + 200 * np.sin(x * 40)) / SR) * 0.08
