@@ -1,9 +1,10 @@
 """Mobile captions: 1-3 words at a time, the spoken word highlighted, key words in brand orange."""
+import os
 import re
 from PIL import Image, ImageDraw
 from world import font, FONT_XB, paste, back, clip01, LANDSCAPE, OUT_W
 
-CAP_Y = 992 if LANDSCAPE else 1575
+CAP_Y = int(os.environ.get("CAP_Y", 992 if LANDSCAPE else 1575))   # TikTok cut sets CAP_Y=1360 (clear of its UI)
 SIZE = 64 if LANDSCAPE else 78
 WHITE, YELLOW, ORANGE, INK = (255, 255, 255), (255, 214, 64), (255, 140, 40), (16, 16, 20)
 
