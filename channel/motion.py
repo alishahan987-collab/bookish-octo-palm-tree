@@ -31,6 +31,8 @@ class Actor(C.Track):
             if m["kind"] in ("walk", "run", "trudge"):
                 a = 0.12
                 ue = (u * u / (2 * a * (1 - a)) if u < a else (1 - (1 - u) ** 2 / (2 * a * (1 - a)) if u > 1 - a else (u - a / 2) / (1 - a)))
+            elif m["kind"] == "fall":
+                ue = u * u                                   # gravity: accelerate
             else:
                 ue = C.ease(u, "io")
             return x + (x1 - x) * ue, y + (y1 - y) * ue, s * (s1 / s) ** ue, m, u, (x, y, s)
@@ -161,6 +163,24 @@ class Actor(C.Track):
             p["arms"] = ((-22, -12), (120 + 40 * a, 150 + 30 * a))
             p["yoff"] = 10 * a
             p["mouth"], p["mouth_k"], p["happy_eyes"] = "smile", 1.0, 1.0
+        elif k == "fall":                                    # free fall: arms and legs flail, eyes wide
+            w = t * 9
+            p["arms"] = ((-150 + 25 * math.sin(w), -170 + 30 * math.sin(w + 1)), (150 + 25 * math.sin(w + 2), 170 + 30 * math.sin(w + 3)))
+            p["legs"] = ((-30 + 22 * math.sin(w + 0.5), 10 + 30 * math.sin(w)), (30 + 22 * math.sin(w + 2), -10 + 30 * math.sin(w + 1)))
+            p["tilt"] += 6 * math.sin(t * 3)
+            p["eye_size"], p["mouth"], p["mouth_k"] = 1.35, "O", 1.0
+        elif k == "bounce":                                  # landing in a net: squash and boing
+            p["yoff"] = m.get("h", 90) * abs(math.sin(math.pi * 2 * u)) * (1 - u)
+            p["arms"] = ((-120, -150), (120, 150))
+            p["legs"] = ((-30, 20), (30, -20))
+            p["mouth"], p["mouth_k"] = "smile", 0.8
+        elif k == "blur":                                    # fast-forward: jittery double-speed fidget
+            p["x"] += 18 * math.sin(t * 60)
+            p["alpha"] = 0.75 + 0.25 * math.sin(t * 40)
+            p["facing"] = 0.6 * math.sin(t * 20)
+            ph = t * 30
+            legs, arms = C.walk_cycle(ph, 0.5)
+            p["legs"], p["arms"] = legs, arms
         elif k == "glitch":
             rnd = np.random.default_rng(int(t * 60) + 7)
             if rnd.random() < 0.55:

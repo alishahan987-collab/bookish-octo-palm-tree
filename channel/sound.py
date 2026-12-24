@@ -311,6 +311,13 @@ CUES = {
     "twist_boom":    (92, [[58, 62, 65, 69], [55, 58, 62, 65], [60, 63, 67, 70], [53, 57, 60, 63]], "twist_boom"),
     "training":      (128, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [60, 64, 67, 72]], "training"),
     "anthem":        (120, [[60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77]], "anthem"),
+    # ep13 'Memory Clockwork' set
+    "clockwork":     (104, [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "clockwork"),
+    "golden_hour":   (84, [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], "golden_hour"),
+    "grey_loop":     (100, [[57, 60, 64, 67], [57, 60, 64, 67], [57, 60, 64, 67], [55, 58, 62, 65]], "grey_loop"),
+    "freefall":      (140, [[50, 53, 57, 60], [50, 53, 57, 61], [48, 52, 55, 58], [49, 52, 56, 59]], "freefall"),
+    "kaleido":       (112, [[62, 66, 69, 73], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 68]], "kaleido"),
+    "time_swell":    (96, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "time_swell"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -649,6 +656,107 @@ def _ep12(buf, style, t0, b, ch, beat, rng):
         _add(buf, t0, sub808(mtof(root), bar * 0.9, 0.1), 0)
 
 
+EP13 = ("clockwork", "golden_hour", "grey_loop", "freefall", "kaleido", "time_swell")
+
+
+def tock(vel, hi=True):
+    """Wooden clock tick: short resonant click."""
+    x = _t(0.07)
+    f = 2400 if hi else 1700
+    return (np.sin(2 * np.pi * f * x) * np.exp(-x * 90) + np.sin(2 * np.pi * f * 2.7 * x) * np.exp(-x * 140) * 0.4) * vel
+
+
+def marimba(f, dur, vel):
+    x = _t(dur)
+    return ((np.sin(2 * np.pi * f * x) + 0.25 * np.sin(2 * np.pi * f * 3.98 * x) * np.exp(-x * 30)) * np.exp(-x * 7) * vel).astype(np.float32)
+
+
+def strings(freqs, dur, vel, bright=900.0):
+    x = _t(dur)
+    out = np.zeros_like(x)
+    for i, f in enumerate(freqs):
+        for d in (-0.004, 0.0, 0.005):
+            vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * x + i + d * 900)
+            out += 2 * ((f * (1 + d) * np.cumsum(vib) / SR) % 1.0) - 1
+    b, a = signal.butter(2, bright / (SR / 2), "low")
+    env = np.minimum(1, x / 0.5) * np.minimum(1, np.maximum(0, dur - x) / 0.6)
+    return (signal.lfilter(b, a, out / (3 * len(freqs))) * env * vel).astype(np.float32)
+
+
+def crackle(dur, vel, rng):
+    x = _t(dur)
+    n = (rng.random(len(x)) < 0.0009) * rng.normal(0, 1, len(x))
+    return (np.convolve(n, np.ones(6) / 6, "same") * vel).astype(np.float32)
+
+
+def _ep13(buf, style, t0, b, ch, beat, rng):
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "clockwork":               # tick-tock percussion, pizzicato marimba arps, low pulse
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, tock(0.10 if k % 2 == 0 else 0.07, k % 2 == 0), 0.5 * (-1) ** k)
+        arp = [0, 2, 1, 3, 2, 3, 1, 2]
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, marimba(mtof(ch[arp[k]] + 12), 0.5, 0.07), 0.25 * math.sin(k))
+        for k in (0, 2):
+            _add(buf, t0 + k * beat, kick(0.32), 0)
+        _add(buf, t0, synth_bass(mtof(root), beat * 1.8, 0.1, 0.3), 0)
+        _add(buf, t0 + 2 * beat, synth_bass(mtof(root + 7), beat * 1.8, 0.09, 0.3), 0)
+    elif style == "golden_hour":           # childhood nostalgia: warm strummed chords, soft brush beat, vinyl crackle
+        for k, off in enumerate((0, 1.5, 2, 3)):
+            _add(buf, t0 + off * beat, piano(mtof(ch[k % 4] + 12), 1.6, 0.05), 0.2 * (k - 1.5))
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.6, 0.04, 0.2), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, brush(0.08, rng), 0.3)
+        _add(buf, t0, kick(0.25), 0)
+        _add(buf, t0 + 2.5 * beat, kick(0.18), 0)
+        _add(buf, t0, crackle(bar, 0.15, rng), 0)
+        _add(buf, t0, bell(mtof(ch[3] + 24), 1.6, 0.025), -0.5)
+    elif style == "grey_loop":             # copy-paste routine: rigid mechanical loop, same bar repeating, stutter at the end
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, hat(0.03, rng), 0.2)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.4), 0)
+        for k, m in enumerate((0, 0, 2, 0, 1, 0, 3, 0)):
+            _add(buf, t0 + k * beat / 2, square(mtof(ch[m]), beat * 0.3, 0.025, 0.25, decay=10), -0.2)
+        if b % 4 == 3:
+            for k in range(8):
+                _add(buf, t0 + 3 * beat + k * beat / 8, square(mtof(ch[0] + 12), beat / 10, 0.03, 0.5, decay=20), 0.3)
+        _add(buf, t0, synth_bass(mtof(root), bar * 0.95, 0.09, 0.2), 0)
+    elif style == "freefall":              # tense: heartbeat-ish double kick, string ostinato, rising swell
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            _add(buf, t0 + k * beat + beat * 0.28, kick(0.3), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, strings([mtof(ch[k % 2] + 12)], beat / 2, 0.06, 1800), 0.3 * (-1) ** k)
+        _add(buf, t0, sub808(mtof(root), bar * 0.9, 0.11), 0)
+        _add(buf, t0 + bar - 2 * beat, rev_swell(2 * beat, 0.05, rng), 0)
+    elif style == "kaleido":               # novelty: bright marimba runs, bongo-ish toms, claps, airy pad
+        seq = [0, 1, 2, 3, 2, 3, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2]
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, marimba(mtof(ch[seq[k]] + 12 + (12 if k % 8 == 7 else 0)), 0.4, 0.05), 0.4 * math.sin(k * 0.8))
+        for k, f in ((0.5, 220), (1.75, 180), (2.5, 240), (3.25, 200)):
+            x = _t(0.25)
+            _add(buf, t0 + k * beat, np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * np.exp(-x * 30))) / SR) * np.exp(-x * 18) * 0.12, 0.3)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.4), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.13, rng), 0)
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.6, 0.035, 0.5), 0)
+        _add(buf, t0, synth_bass(mtof(root), beat * 0.9, 0.1), 0)
+        _add(buf, t0 + 2 * beat, synth_bass(mtof(root), beat * 0.9, 0.1), 0)
+    elif style == "time_swell":            # finish: cinematic strings, celesta bells, ticking softly underneath, big drum
+        _add(buf, t0, strings([mtof(m) for m in ch], bar + 0.4, 0.09, 1200), 0)
+        _add(buf, t0, strings([mtof(root + 12)], bar + 0.4, 0.07, 500), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, bell(mtof(ch[(k + b) % 4] + 24), 1.2, 0.035), 0.4 * (-1) ** k)
+            _add(buf, t0 + k * beat, tock(0.05), -0.5)
+        _add(buf, t0, kick(0.5), 0)
+        _add(buf, t0 + 2.5 * beat, kick(0.35), 0)
+        _add(buf, t0 + 2 * beat, snare(0.16, rng), 0)
+        _add(buf, t0, sub808(mtof(root), bar * 0.8, 0.09), 0)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -662,6 +770,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP13:
+            _ep13(buf, style, t0, b, ch, beat, rng)
             continue
         if style in EP12:
             _ep12(buf, style, t0, b, ch, beat, rng)
@@ -1036,6 +1147,29 @@ def sfx(name, rng=None):
     if name == "skid":
         x = _t(0.6)
         return np.sin(2 * np.pi * (900 + 300 * np.sin(x * 60)) * x) * rng.uniform(0.6, 1, len(x)) * np.exp(-x * 4) * 0.12
+    if name == "tock":                       # ep13: single wooden clock tick
+        return tock(0.6)
+    if name == "bong":                       # big clock-tower bell
+        x = _t(3.0)
+        out = sum(np.sin(2 * np.pi * f * x) * np.exp(-x * d) * g for f, d, g in ((110, 1.0, 0.6), (220.5, 1.4, 0.35), (264, 2.0, 0.25), (331, 2.4, 0.2), (440.7, 3.0, 0.12)))
+        return out * np.minimum(1, x / 0.005) * 0.55
+    if name == "wind":                       # free-fall air rush
+        x = _t(2.4)
+        n = rng.normal(0, 1, len(x))
+        b, a = signal.butter(2, [200 / (SR / 2), 1400 / (SR / 2)], "band")
+        env = np.minimum(1, x / 0.6) * np.minimum(1, (2.4 - x) / 0.4)
+        return signal.lfilter(b, a, n) * env * (0.6 + 0.4 * np.sin(2 * np.pi * 1.3 * x)) * 0.5
+    if name == "boing":                      # bounce into the net
+        x = _t(0.6)
+        return np.sin(2 * np.pi * np.cumsum(180 + 120 * np.sin(2 * np.pi * 9 * x) * np.exp(-x * 4)) / SR) * np.exp(-x * 5) * 0.4
+    if name == "copy":                       # copy-paste: two short digital blips + stutter
+        x = _t(0.3)
+        sq = np.sign(np.sin(2 * np.pi * 1320 * x)) * ((x < 0.05) | ((x > 0.1) & (x < 0.15)))
+        return sq * 0.12 * np.exp(-x * 6)
+    if name == "ffwd":                       # fast-forward: rising warble
+        x = _t(1.0)
+        f = 300 * 2 ** (x * 3)
+        return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.05 * np.sin(2 * np.pi * 30 * x))) / SR) * np.sin(np.pi * x) * 0.14
     if name == "firework":                   # ep12: launch whistle + boom + crackle
         x = _t(2.2)
         out = np.zeros_like(x)
