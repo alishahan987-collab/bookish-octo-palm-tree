@@ -18,6 +18,7 @@ from PIL import Image
 import character as C
 import captions as CAP
 import cine as CINE
+import retain as RET
 import sound as SND
 import world as WD
 
@@ -176,9 +177,11 @@ def render_core(ep, bi, t):
     env = WD.environment(b.env)
     cam.fit(env.width / WD.BGQ, env.height / WD.BGQ)
     frame = cam.view(env).convert("RGBA")
+    cs = CINE.settings(ep, b.env)
+    if cs and cs.get("dof"):
+        frame = RET.dof(frame, cam, cs)
     if b.under:
         b.under(frame, cam, t, b.T, S)
-    cs = CINE.settings(ep, b.env)
     if cs:
         frame = CINE.finish_bg(frame, cs, b.start + t)
     actors = S.get("actors")
@@ -199,6 +202,7 @@ def render_frame(ep, g, chunks):
         pb = ep.BEATS[bi - 1]
         prev = render_core(ep, bi - 1, pb.dur - 1.0 / FPS)
         frame = Image.blend(prev, frame, WD.smooth(t / TRANS))
+    RET.overlays(frame, ep, bi, t)
     CAP.draw(frame, chunks, g)
     total = ep.BEATS[-1].start + ep.BEATS[-1].dur
     fade = min(1.0, g / getattr(ep, "FADE_IN", 0.4), (total - g) / getattr(ep, "FADE_OUT", 0.8))
@@ -240,6 +244,9 @@ def build_audio(ep, total):
             loop = np.tile(clip, reps)[: int(b.dur * SR)]
             fade = np.clip(np.minimum(np.arange(len(loop)) / (0.4 * SR), (len(loop) - np.arange(len(loop))) / (0.4 * SR)), 0, 1)
             SND._add(amb, b.start, loop * fade, 0.0, g)
+    ret_ev, ret_drops = RET.audio_events(ep)
+    for (at, name, g) in ret_ev:
+        SND._add(fx, max(0.0, at), SND.sfx(name, rng), 0.0, g)
     # music: one cue per run of beats, crossfaded
     music = np.zeros((n, 2), np.float32)
     runs = []
@@ -258,7 +265,7 @@ def build_audio(ep, total):
         s = int(x0 * SR)
         e = min(n, s + len(seg))
         music[s:e] += seg[: e - s] * env[: e - s, None]
-    for (d0, d1) in getattr(ep, "MUSIC_DROPS", []):     # short music cut-outs that make a line hit
+    for (d0, d1) in list(getattr(ep, "MUSIC_DROPS", [])) + ret_drops:     # short music cut-outs that make a line hit
         tt = np.arange(n) / SR
         g = np.clip(np.maximum((d0 - tt) / 0.06, (tt - d1) / 0.12), 0.06, 1.0)
         music *= g[:, None]

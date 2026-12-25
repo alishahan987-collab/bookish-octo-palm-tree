@@ -15,6 +15,10 @@
   light rays from the scene's light source, bloom, a per-episode colour grade, vignette, floating dust/particles, and soft contact
   shadows under every character. Light/grade touch ONLY the set (drawn before characters), so the stickman stays pure black/white.
   Keep it tasteful (light strength ~0.3–0.45); each episode gets its own grade. Reference: `channel/episodes/cinematic_before_after.jpg`.
+- RETENTION KIT (creator approved, ep14+, `retain.py`): every episode sets `PROGRESS` (numbered 1-2-3 tracker that fills in
+  per reason/step), `COMMENT_CTA` (animated 'COMMENT <WORD>' bubble on the ending ask), `AUTO_WHOOSH = True` (whoosh on hard cuts),
+  `REVEALS` (riser + short music drop into the big reveal shots), and `CINE["dof"]` (background softly blurs on close-ups; opt a
+  set out with `CINE_ENV[env]["dof"] = None` when he stands on it). Script needs a comment-bait ending line to match the CTA.
 - EVERY new video gets its own unique style (visual look AND sound palette never reused from earlier
   episodes). Background music must keep changing within the video, section to section, in a smooth, good way.
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;
