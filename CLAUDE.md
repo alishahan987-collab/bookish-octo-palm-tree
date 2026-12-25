@@ -11,6 +11,10 @@
   for each new video, never repeating an earlier look (ep2 beige, ep3 illustrated rooms `envs3`, ep4 pastel studio +
   blueprint `envs4`, ep5 app world `envs5`, ep6 comic-poster palette: classroom/desert/stage `envs6`, ep7 moody cinematic `envs7`, ep8 notebook doodle
   `envs8`, ep9 8-bit game world `envs9` + chiptune, ep10 filter-vs-reality `envs10`, ep11 VHS time-loop `envs11` + synthwave/tape music, ep12 New-Year-vs-January calendar world `envs12` + party/winter/training/anthem music; active rig now in `motion.py`, ep13 'Memory Clockwork' teal/brass clock world + instant photos `envs13` + clockwork/golden_hour/grey_loop/freefall/kaleido/time_swell music); the stickman never changes. Sign-off card: "LOWKEY EXPLAINED."
+- CINEMATIC LOOK (creator chose this, ep14+): every episode sets `CINE` (+ per-set `CINE_ENV`) for `cine.py`: key light glow +
+  light rays from the scene's light source, bloom, a per-episode colour grade, vignette, floating dust/particles, and soft contact
+  shadows under every character. Light/grade touch ONLY the set (drawn before characters), so the stickman stays pure black/white.
+  Keep it tasteful (light strength ~0.3–0.45); each episode gets its own grade. Reference: `channel/episodes/cinematic_before_after.jpg`.
 - EVERY new video gets its own unique style (visual look AND sound palette never reused from earlier
   episodes). Background music must keep changing within the video, section to section, in a smooth, good way.
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;

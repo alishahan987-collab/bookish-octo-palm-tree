@@ -17,6 +17,7 @@ from PIL import Image
 
 import character as C
 import captions as CAP
+import cine as CINE
 import sound as SND
 import world as WD
 
@@ -150,7 +151,7 @@ def hero_talk(b, t):
     return None
 
 
-def draw_actor(frame, cam, track, t, b=None, is_hero=False):
+def draw_actor(frame, cam, track, t, b=None, is_hero=False, cs=None):
     p = track.pose(t)
     if is_hero and b is not None:
         a = hero_talk(b, t)
@@ -160,6 +161,8 @@ def draw_actor(frame, cam, track, t, b=None, is_hero=False):
         p["mouth"], p["mouth_k"] = "talk", 0.25 + 0.6 * abs(math.sin(t * 13)) * abs(math.sin(t * 3.1 + 1))
     if p.get("alpha", 1.0) <= 0.01:
         return p
+    if cs:
+        CINE.contact_shadow(frame, cam, p, cs)
     img, (ox, oy) = C.render(p, p["scale"] * cam.z, extra=track.extra)
     sx, sy = cam.S(p["x"], p["y"])
     WD.paste(frame, img, sx + ox, sy + oy)
@@ -175,14 +178,17 @@ def render_core(ep, bi, t):
     frame = cam.view(env).convert("RGBA")
     if b.under:
         b.under(frame, cam, t, b.T, S)
+    cs = CINE.settings(ep, b.env)
+    if cs:
+        frame = CINE.finish_bg(frame, cs, b.start + t)
     actors = S.get("actors")
     if actors is None:
         actors = [("extra", e) for e in S.get("extras", [])] + ([("hero", S["hero"])] if S.get("hero") else [])
     for kind, tr in actors:
-        draw_actor(frame, cam, tr, t, b, is_hero=(kind == "hero"))
+        draw_actor(frame, cam, tr, t, b, is_hero=(kind == "hero"), cs=cs)
     if b.over:
         b.over(frame, cam, t, b.T, S)
-    return frame
+    return CINE.finish_fg(frame, cs, b.start + t) if cs else frame
 
 
 def render_frame(ep, g, chunks):
