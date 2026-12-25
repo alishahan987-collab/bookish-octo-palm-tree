@@ -181,6 +181,44 @@ class Actor(C.Track):
             ph = t * 30
             legs, arms = C.walk_cycle(ph, 0.5)
             p["legs"], p["arms"] = legs, arms
+        elif k == "freeze":                                  # ep15: stops dead mid-stride, finger up... then nothing
+            f = m.get("f", sg)
+            c = min(1.0, u / 0.08)
+            drop = C.ease((u - 0.35) / 0.4, "io") if u > 0.35 else 0.0
+            p["legs"] = ((-18 * f * c + (1 - c) * p["legs"][0][0], -22 * f * c), (16 * f * c, 10 * f * c))
+            up = C.ik((24 * f, -64 + 70 * drop), 1 if f > 0 else -1)
+            p["arms"] = ((-22, -12), up) if f > 0 else (up, (22, 12))
+            p["lean"] = 4 * f * (1 - drop)
+            p["facing"] = 0.55 * f * (1 - 0.6 * drop)
+            p["look"] = (0.2 * f * (1 - drop), -0.5 + 0.4 * drop)
+            p["brow_raise"] = 0.8 * (1 - drop)
+            p["mouth"], p["mouth_k"] = ("O", 0.6) if drop < 0.5 else ("flat", 0.6)
+            p["eye_size"] = 1.0 + 0.15 * (1 - drop)
+        elif k == "turn":                                    # smooth turn from facing a to facing b (in the spot)
+            a, b_ = m.get("fa", -0.8), m.get("fb", 0.8)
+            e = C.ease(u, "io")
+            p["facing"] = a + (b_ - a) * e
+            p["look"] = (0.9 * (a + (b_ - a) * min(1, e * 1.4)), p["look"][1])
+            p["yoff"] += 4 * math.sin(math.pi * u)
+            p["legs"] = ((-9 + 10 * math.sin(math.pi * u), -5), (9 - 10 * math.sin(math.pi * u), 5))
+        elif k == "push":                                    # push a door open: arm reaches forward, body leans in
+            f = m.get("f", sg)
+            c = math.sin(math.pi * min(1.0, u / 0.7) / 2)
+            up = C.ik((44 * f * c + 10 * f, 10 - 30 * c), 1 if f > 0 else -1)
+            p["arms"] = ((-22, -12), up) if f > 0 else (up, (22, 12))
+            p["lean"] = 9 * f * c
+            p["facing"] = 0.7 * f
+        elif k == "juggle":                                  # hands alternate up and down (juggling too many things)
+            w = 2 * math.pi * m.get("hz", 2.4) * (t - m["t0"])
+            p["arms"] = (C.ik((-26, 20 - 34 * max(0, math.sin(w))), -1), C.ik((26, 20 - 34 * max(0, -math.sin(w))), 1))
+            p["look"] = (0.4 * math.sin(w), -0.9)
+            p["eye_size"] = 1.15
+        elif k == "scratch":                                 # scratching head, puzzled
+            ww = 14 * math.sin(t * 22)
+            p["arms"] = ((-22, -12), C.ik((18 + ww * 0.3, -62 + ww * 0.2), 1))
+            p["tilt"] += 8
+            p["look"] = (-0.4, -0.6)
+            p["brow_tilt"] = 1.0
         elif k == "glitch":
             rnd = np.random.default_rng(int(t * 60) + 7)
             if rnd.random() < 0.55:

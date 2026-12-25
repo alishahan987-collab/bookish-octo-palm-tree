@@ -147,6 +147,28 @@ def talk_mic(**kw):
     return P(**{**dict(arms=((-12, -6), ik((20, -18), 1)), headphones=1.0, mouth="smile", mouth_k=0.8), **kw})
 
 
+def carry(prop="box", **kw):
+    """Both hands in front of the chest holding an object (ep15)."""
+    return P(**{**dict(arms=(ik((-14, 46), -1), ik((14, 46), 1)), prop=prop, look=(0.1, 0.1)), **kw})
+
+
+def hold_up(prop="charger", **kw):
+    """One hand raised showing an object."""
+    return P(**{**dict(arms=((-22, -12), ik((26, -20), 1)), prop=prop, look=(0.5, -0.4), brow_raise=0.5), **kw})
+
+
+def scratch_head(**kw):
+    return P(**{**dict(arms=((-22, -12), ik((18, -62), 1)), tilt=8, look=(-0.4, -0.6), brow_tilt=1.0, mouth="flat", mouth_k=0.5), **kw})
+
+
+def facepalm(**kw):
+    return P(**{**dict(arms=((-22, -12), ik((4, -40), 1)), tilt=-10, eyes=0.0, mouth="grimace", mouth_k=0.7, lean=4), **kw})
+
+
+def shrug(**kw):
+    return P(**{**dict(arms=(ik((-46, -10), -1), ik((46, -10), 1)), brow_raise=0.8, mouth="flat", mouth_k=0.7, tilt=6), **kw})
+
+
 A_LEG = 24.0
 
 
@@ -480,6 +502,24 @@ def render(p, scale, extra=False):
                 d.rounded_rectangle([X - rr * 0.75, Y - rr, X + rr * 0.75, Y + rr], radius=rr * 0.5, fill=(244, 126, 36), outline=ink, width=int(lw * 0.5))
 
     # held prop
+    if p.get("prop") in ("box", "gift"):
+        h0, h1 = j["arms"][0][2], j["arms"][1][2]
+        c = (h0 + h1) / 2 + np.array([0, -4])
+        X, Y = Pt(c)
+        w_, h2 = 30 * ss, 24 * ss
+        d.rounded_rectangle([X - w_, Y - h2, X + w_, Y + h2], radius=3 * ss, fill=(214, 168, 110), outline=ink, width=int(lw * 0.5))
+        d.line([(X - w_, Y - h2 + 8 * ss), (X + w_, Y - h2 + 8 * ss)], fill=ink, width=int(lw * 0.35))
+        d.rectangle([X - 5 * ss, Y - h2, X + 5 * ss, Y - h2 + 8 * ss], fill=(240, 210, 150))
+        dot(h0, HAND_R * ss, ink)
+        dot(h1, HAND_R * ss, ink)
+    elif p.get("prop") == "charger":
+        h_ = j["arms"][p.get("prop_hand", 1)][2]
+        X, Y = Pt(h_ + np.array([0, -10]))
+        d.rounded_rectangle([X - 8 * ss, Y - 10 * ss, X + 8 * ss, Y + 6 * ss], radius=3 * ss, fill=(250, 250, 250), outline=ink, width=int(lw * 0.45))
+        for q in (-3.5, 3.5):
+            d.line([(X + q * ss, Y - 10 * ss), (X + q * ss, Y - 17 * ss)], fill=ink, width=int(lw * 0.45))
+        d.line([(X, Y + 6 * ss), (X + 4 * ss, Y + 18 * ss), (X - 6 * ss, Y + 30 * ss)], fill=(250, 250, 250), width=int(lw * 0.6))
+        dot(h_, HAND_R * ss, ink)
     if p.get("prop") == "phone":
         h_ = j["arms"][p.get("prop_hand", 1)][2]
         c = h_ + np.array([0, -7])

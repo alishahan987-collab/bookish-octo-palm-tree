@@ -325,6 +325,13 @@ CUES = {
     "midnight_lofi": (78, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 60, 64, 67]], "midnight_lofi"),
     "day_whistle":   (116, [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [65, 69, 72, 76]], "day_whistle"),
     "sunrise_keys":  (88, [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [67, 71, 74, 77]], "sunrise_keys"),
+    # ep15 'Memory Hotel' (all new)
+    "kitchen_funk":  (108, [[60, 64, 67, 70], [65, 69, 72, 75], [60, 64, 67, 70], [67, 71, 74, 77]], "kitchen_funk"),
+    "lobby_bossa":   (96,  [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 61, 64, 67]], "lobby_bossa"),
+    "sim_glass":     (118, [[57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "sim_glass"),
+    "reel_swing":    (132, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 70], [57, 61, 64, 67]], "reel_swing"),
+    "walkback_pizz": (100, [[52, 55, 59, 62], [53, 56, 60, 63], [50, 53, 57, 60], [52, 56, 59, 62]], "walkback_pizz"),
+    "bright_keys":   (112, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], "bright_keys"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -853,6 +860,118 @@ def _ep14(buf, style, t0, b, ch, beat, rng):
             _add(buf, t0 + k * beat / 2, hat(0.025, rng), 0.3)
 
 
+EP15 = ("kitchen_funk", "lobby_bossa", "sim_glass", "reel_swing", "walkback_pizz", "bright_keys")
+
+
+def nylon(f, dur, vel, rng):
+    """Soft nylon-string pluck (bossa guitar)."""
+    x = _t(dur)
+    ph = 2 * np.pi * f * x
+    tone = np.sin(ph) + 0.4 * np.sin(2 * ph) * np.exp(-x * 6) + 0.15 * np.sin(3 * ph) * np.exp(-x * 9)
+    return (tone * np.minimum(1, x / 0.004) * np.exp(-x * 4.5) * vel).astype(np.float32)
+
+
+def vibes(f, dur, vel):
+    """Vibraphone: sine + bright partial with motor tremolo."""
+    x = _t(dur)
+    ph = 2 * np.pi * f * x
+    trem = 0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * x)
+    return ((np.sin(ph) + 0.25 * np.sin(4 * ph) * np.exp(-x * 8)) * np.exp(-x * 1.8) * trem * vel).astype(np.float32)
+
+
+def rim(vel, rng):
+    x = _t(0.05)
+    return (np.sin(2 * np.pi * 1700 * x) * np.exp(-x * 120) * 0.6 + rng.normal(0, 1, len(x)) * np.exp(-x * 200) * 0.3) * vel
+
+
+def clav(f, dur, vel):
+    """Funky clavinet stab: bright pulse with fast decay."""
+    x = _t(dur)
+    ph = (f * x) % 1.0
+    out = np.where(ph < 0.25, 1.0, -0.33)
+    b, a = signal.butter(2, min(0.99, 3500 / (SR / 2)), "low")
+    return (signal.lfilter(b, a, out) * np.exp(-x * 9) * vel).astype(np.float32)
+
+
+def upright(f, dur, vel):
+    """Walking upright bass note."""
+    x = _t(dur)
+    ph = 2 * np.pi * f * x
+    return ((np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.minimum(1, x / 0.01) * np.exp(-x * 3.2) * vel).astype(np.float32)
+
+
+def _ep15(buf, style, t0, b, ch, beat, rng):
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "kitchen_funk":            # hook: purposeful strut into the kitchen: clav stabs, slap-ish bass, tight drums
+        for o in (0.5, 1.25, 2.5, 3.25):
+            _add(buf, t0 + o * beat, clav(mtof(ch[1] + 12), beat * 0.25, 0.05), 0.3)
+            _add(buf, t0 + o * beat, clav(mtof(ch[3] + 12), beat * 0.25, 0.04), -0.3)
+        for k, (o, m) in enumerate(((0, 0), (0.75, 12), (1.5, 7), (2, 0), (2.75, 10), (3.5, 12))):
+            _add(buf, t0 + o * beat, synth_bass(mtof(root + m), beat * 0.35, 0.11, 0.7), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.45) if k % 2 == 0 else snare(0.14, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.04 if k % 2 else 0.025, rng), 0.35)
+    elif style == "lobby_bossa":           # the blank 'loading screen' moment: elevator bossa, nylon guitar, vibes, rim clicks
+        for o in (0, 1.5, 3):
+            _add(buf, t0 + o * beat, nylon(mtof(root + 12), beat, 0.08, rng), -0.1)
+        for o in (0.5, 1, 2, 2.5, 3.5):
+            for m in ch[1:]:
+                _add(buf, t0 + o * beat, nylon(mtof(m), beat * 0.6, 0.03, rng), 0.25)
+        mel = [(0, 3), (1.5, 2), (2, 3), (3, 1)]
+        for o, i in mel:
+            _add(buf, t0 + o * beat, vibes(mtof(ch[i] + 12), 1.4, 0.04), -0.35)
+        for o in (0, 0.75, 1.5, 2.5, 3.25):
+            _add(buf, t0 + o * beat, rim(0.12, rng), 0.4)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.018, rng), 0.5)
+    elif style == "sim_glass":             # the experiment: glassy FM bell arps, ticking 16ths, synthetic pulse
+        seq = [0, 2, 3, 1, 2, 3, 1, 2]
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, bell(mtof(ch[seq[k]] + 24), 0.6, 0.035), 0.5 * math.sin(k))
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, tock(0.035 if k % 4 else 0.06, k % 4 == 0), 0.3 * (-1) ** k)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.4), 0)
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.4, 0.03, 0.4), 0)
+        _add(buf, t0, sub808(mtof(root), bar * 0.8, 0.08), 0)
+    elif style == "reel_swing":            # film-editor room: walking upright bass, brushes, swung vibes
+        for k in range(4):
+            m = (0, 4, 7, 9)[k] if b % 2 == 0 else (12, 9, 7, 4)[k]
+            _add(buf, t0 + k * beat, upright(mtof(root + 12 + m), beat * 0.95, 0.13), 0)
+            _add(buf, t0 + k * beat, brush(0.07, rng), 0.3)
+            _add(buf, t0 + k * beat + beat * 0.66, hat(0.025, rng), 0.4)
+        for o, i in ((0.66, 1), (1.66, 3), (3, 2)):
+            _add(buf, t0 + o * beat, vibes(mtof(ch[i] + 12), 1.0, 0.04), -0.3)
+        _add(buf, t0 + 2 * beat, snare(0.06, rng), 0.1)
+        _add(buf, t0, crackle(bar, 0.1, rng), 0)
+    elif style == "walkback_pizz":         # the walk back: sneaky pizzicato strings, low drone, clock-like ticks
+        for k in range(8):
+            m = ch[(0, 1, 2, 1, 3, 2, 1, 0)[k]]
+            _add(buf, t0 + k * beat / 2, pluck(mtof(m), 0.25, 0.07), 0.4 * (-1) ** k)
+        _add(buf, t0, strings([mtof(root + 12)], bar + 0.3, 0.06, 500), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, tock(0.05), -0.3)
+        _add(buf, t0, kick(0.3), 0)
+        _add(buf, t0 + 2 * beat, kick(0.22), 0)
+        if b % 4 == 3:
+            _add(buf, t0 + bar - 2 * beat, rev_swell(2 * beat, 0.04, rng), 0)
+    elif style == "bright_keys":           # the fix + ending: bouncy piano pop, claps, warm bass, celesta sparkle
+        for k, o in enumerate((0, 0.5, 1.5, 2, 2.5, 3.5)):
+            _add(buf, t0 + o * beat, piano(mtof(ch[(k + 1) % 4] + 12), 0.8, 0.055), 0.2 * (k - 2.5))
+        _add(buf, t0, piano(mtof(root + 12), bar, 0.06), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.13, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.025, rng), 0.3)
+        _add(buf, t0, bell(mtof(ch[3] + 24), 1.4, 0.025), 0.5)
+        _add(buf, t0, synth_bass(mtof(root), beat * 1.8, 0.1, 0.4), 0)
+        _add(buf, t0 + 2 * beat, synth_bass(mtof(root + 7), beat * 1.8, 0.09, 0.4), 0)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -866,6 +985,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP15:
+            _ep15(buf, style, t0, b, ch, beat, rng)
             continue
         if style in EP14:
             _ep14(buf, style, t0, b, ch, beat, rng)
@@ -1319,6 +1441,58 @@ def sfx(name, rng=None):
             c = proj_click(0.3, rng)
             out[h:h + len(c)] += c[: len(out) - h]
         return out * np.sin(np.pi * np.clip(x / 0.8, 0, 1)) + sfx("whoosh", rng)[: len(x)] * 0.5 if len(sfx("whoosh", rng)) >= len(x) else out
+    if name == "door_open":                  # ep15: handle click + slow hinge creak
+        x = _t(0.9)
+        click = np.zeros_like(x)
+        c = proj_click(0.7, rng)
+        click[:len(c)] += c
+        f = 380 + 160 * np.sin(np.pi * x / 0.9) + 30 * np.sin(2 * np.pi * 23 * x)
+        creak = signal.sawtooth(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 31 * x)) ** 2
+        b, a = signal.butter(2, [500 / (SR / 2), 2400 / (SR / 2)], "band")
+        creak = signal.lfilter(b, a, creak) * np.sin(np.pi * np.clip(x / 0.9, 0, 1)) * 0.25
+        return (click + creak).astype(np.float32)
+    if name == "door_shut":                  # door closes: thud + latch
+        x = _t(0.35)
+        thud = np.sin(2 * np.pi * np.cumsum(90 * (1 + np.exp(-x * 30))) / SR) * np.exp(-x * 18) * 0.6
+        latch = np.zeros_like(x)
+        c = proj_click(0.8, rng)
+        latch[int(0.05 * SR):int(0.05 * SR) + len(c)] += c
+        return (thud + latch).astype(np.float32)
+    if name == "snip":                       # big scissors cutting film
+        x = _t(0.22)
+        n = rng.normal(0, 1, len(x))
+        b, a = signal.butter(2, [2500 / (SR / 2), 9000 / (SR / 2)], "band")
+        s1 = signal.lfilter(b, a, n) * np.exp(-((x - 0.02) / 0.012) ** 2) * 0.6
+        s2 = signal.lfilter(b, a, n) * np.exp(-((x - 0.11) / 0.02) ** 2) * 0.8
+        return (s1 + s2 + np.sin(2 * np.pi * 3200 * x) * np.exp(-((x - 0.11) / 0.01) ** 2) * 0.3).astype(np.float32)
+    if name == "clapper":                    # clapperboard snap
+        x = _t(0.18)
+        return (rng.normal(0, 1, len(x)) * np.exp(-x * 70) * 0.7 + np.sin(2 * np.pi * 900 * x) * np.exp(-x * 60) * 0.3).astype(np.float32)
+    if name == "suitcase":                   # suitcase snapping shut + roll away
+        x = _t(0.7)
+        out = np.zeros_like(x)
+        for at in (0.0, 0.07):
+            c = proj_click(0.9, rng)
+            i = int(at * SR)
+            out[i:i + len(c)] += c
+        b, a = signal.butter(2, [80 / (SR / 2), 400 / (SR / 2)], "band")
+        roll = signal.lfilter(b, a, rng.normal(0, 1, len(x))) * np.clip((x - 0.15) / 0.1, 0, 1) * np.exp(-np.maximum(0, x - 0.3) * 6) * 0.5
+        return (out + roll).astype(np.float32)
+    if name == "loading":                    # three soft UI blips
+        x = _t(0.6)
+        out = np.zeros_like(x)
+        for k in range(3):
+            y = _t(0.08)
+            c = np.sin(2 * np.pi * (880 + 110 * k) * y) * np.exp(-y * 40) * 0.25
+            i = int(k * 0.18 * SR)
+            out[i:i + len(c)] += c
+        return out.astype(np.float32)
+    if name == "bellhop":                    # hotel desk bell
+        x = _t(1.4)
+        return ((np.sin(2 * np.pi * 2093 * x) + 0.5 * np.sin(2 * np.pi * 5230 * x) * np.exp(-x * 4)) * np.exp(-x * 2.6) * 0.35).astype(np.float32)
+    if name == "bulb":                       # idea lightbulb ping
+        x = _t(0.5)
+        return (np.sin(2 * np.pi * np.cumsum(1200 + 600 * np.minimum(1, x / 0.05)) / SR) * np.exp(-x * 7) * 0.3).astype(np.float32)
     if name == "firework":                   # ep12: launch whistle + boom + crackle
         x = _t(2.2)
         out = np.zeros_like(x)
