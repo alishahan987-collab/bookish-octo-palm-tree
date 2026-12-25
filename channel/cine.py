@@ -21,6 +21,8 @@ Keys (all optional):
   dust:    number of motes (0 = off), dust_col (r,g,b), dust_speed px/s, dust_size px
   vignette: 0..1
   shadow:  0..1 contact-shadow darkness, shadow_dx (light-dependent offset, in character units)
+  aces:    0..1 blend of ACES filmic tone mapping (rolls off highlights, settles colour; applied before the grade)
+  ao:      0..1 ambient occlusion: soft darkening where the floor meets the wall (ao_y = world y of that line, set per env; off without it)
 """
 import math
 from functools import lru_cache
@@ -28,7 +30,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 import world as WD
 
-DEFAULT = dict(grade=None, bloom=0.0, bloom_thresh=200, bloom_radius=18, light=None, rays=0.0, dust=0, dust_col=(255, 236, 190),
+DEFAULT = dict(aces=0.0, ao=0.0, ao_y=None, grade=None, bloom=0.0, bloom_thresh=200, bloom_radius=18, light=None, rays=0.0, dust=0, dust_col=(255, 236, 190),
                dust_speed=14.0, dust_size=3.0, vignette=0.0, shadow=0.0, shadow_dx=0.0)
 
 
@@ -67,6 +69,36 @@ def _shadow_blob(w, h):
     m = Image.new("L", (w, h), 0)
     ImageDraw.Draw(m).ellipse([w * 0.2, h * 0.2, w * 0.8, h * 0.8], fill=255)
     return m.filter(ImageFilter.GaussianBlur(max(1, h * 0.14)))
+
+
+@lru_cache(maxsize=8)
+def _aces_lut(k):
+    v = np.arange(256) / 255.0
+    x = v * 0.8                                           # exposure so mid-tones stay put
+    a = np.clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0, 1)
+    out = np.clip((v * (1 - k) + a * k) * 255, 0, 255).astype(np.uint8).tolist()
+    return out * 3
+
+
+def _ao(frame, cam, cs):
+    k = cs.get("ao", 0.0)
+    if k <= 0 or cam is None:
+        return frame
+    y_w = cs.get("ao_y")
+    if y_w is None:                                       # each set must say where its wall meets the floor
+        return frame
+    _, Y = cam.S(540, y_w)
+    W, H = frame.size
+    if not (-40 < Y < H + 40):
+        return frame
+    h = max(12, int(70 * cam.z))
+    yy = np.arange(H, dtype=np.float32)
+    d = np.where(yy >= Y, (yy - Y) / h, (Y - yy) / (h * 0.45))       # longer falloff onto the floor
+    m = 1 - k * 0.55 * np.exp(-d * d * 2.2)
+    m = np.clip(m, 0, 1)
+    band = Image.fromarray((np.repeat(m[:, None], W, 1) * 255).astype(np.uint8), "L").convert("RGB")
+    rgb = ImageChops.multiply(frame.convert("RGB"), band)
+    return rgb.convert("RGBA")
 
 
 # ----------------------------------------------------------------------------- 2-7. post pass on the whole frame
@@ -130,11 +162,12 @@ def _dust(size, t, n, col, speed, sz, fx, fy):
     return lay.resize((W, H), Image.BILINEAR)
 
 
-def finish_bg(frame, cs, t):
+def finish_bg(frame, cs, t, cam=None):
     """Background pass (set + under-layer only, BEFORE characters are drawn, so the brand stickman is never tinted)."""
     if not cs:
         return frame
     size = frame.size
+    frame = _ao(frame, cam, cs)
     rgb = frame.convert("RGB")
     light = cs.get("light")
     if light:
@@ -150,6 +183,8 @@ def finish_bg(frame, cs, t):
         bl = bright.filter(ImageFilter.GaussianBlur(cs.get("bloom_radius", 18) / 4)).resize(size, Image.BILINEAR)
         bl = Image.eval(bl, lambda v, s=cs["bloom"]: int(v * s))
         rgb = ImageChops.screen(rgb, bl)
+    if cs.get("aces", 0) > 0:
+        rgb = rgb.point(_aces_lut(round(cs["aces"], 2)))
     gr = cs.get("grade")
     if gr:
         rgb = rgb.point(_luts(gr.get("contrast", 0.1), gr.get("sat", 1.0), tuple(gr.get("shadows", (128, 128, 128))),

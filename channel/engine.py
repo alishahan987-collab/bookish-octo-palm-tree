@@ -183,7 +183,7 @@ def render_core(ep, bi, t):
     if b.under:
         b.under(frame, cam, t, b.T, S)
     if cs:
-        frame = CINE.finish_bg(frame, cs, b.start + t)
+        frame = CINE.finish_bg(frame, cs, b.start + t, cam)
     actors = S.get("actors")
     if actors is None:
         actors = [("extra", e) for e in S.get("extras", [])] + ([("hero", S["hero"])] if S.get("hero") else [])

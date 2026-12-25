@@ -13,7 +13,8 @@
   `envs8`, ep9 8-bit game world `envs9` + chiptune, ep10 filter-vs-reality `envs10`, ep11 VHS time-loop `envs11` + synthwave/tape music, ep12 New-Year-vs-January calendar world `envs12` + party/winter/training/anthem music; active rig now in `motion.py`, ep13 'Memory Clockwork' teal/brass clock world + instant photos `envs13` + clockwork/golden_hour/grey_loop/freefall/kaleido/time_swell music); the stickman never changes. Sign-off card: "LOWKEY EXPLAINED."
 - CINEMATIC LOOK (creator chose this, ep14+): every episode sets `CINE` (+ per-set `CINE_ENV`) for `cine.py`: key light glow +
   light rays from the scene's light source, bloom, a per-episode colour grade, vignette, floating dust/particles, and soft contact
-  shadows under every character. Light/grade touch ONLY the set (drawn before characters), so the stickman stays pure black/white.
+  shadows under every character, plus `aces` filmic tone mapping (~0.6) and `ao` contact shading where each set's wall meets the
+  floor (`ao_y` per env). Light/grade touch ONLY the set (drawn before characters), so the stickman stays pure black/white.
   Keep it tasteful (light strength ~0.3–0.45); each episode gets its own grade. Reference: `channel/episodes/cinematic_before_after.jpg`.
 - RETENTION KIT (creator approved, ep14+, `retain.py`): every episode sets `PROGRESS` (numbered 1-2-3 tracker that fills in
   per reason/step), `COMMENT_CTA` (animated 'COMMENT <WORD>' bubble on the ending ask), `AUTO_WHOOSH = True` (whoosh on hard cuts),
