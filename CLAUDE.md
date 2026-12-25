@@ -20,6 +20,10 @@
   per reason/step), `COMMENT_CTA` (animated 'COMMENT <WORD>' bubble on the ending ask), `AUTO_WHOOSH = True` (whoosh on hard cuts),
   `REVEALS` (riser + short music drop into the big reveal shots), and `CINE["dof"]` (background softly blurs on close-ups; opt a
   set out with `CINE_ENV[env]["dof"] = None` when he stands on it). Script needs a comment-bait ending line to match the CTA.
+- STORY LOOP SCRIPTS (creator approved, ep14+): every script is built from chained 'dopamine loops': (1) STAKES (someone to
+  root for, something at risk, urgency), (2) BIG QUESTION (enough context that a question pops up), (3) HEAD FAKE (set up A,
+  snap to B), (4) RE-HOOK (open the next loop immediately, e.g. 'But the timing? That's a different problem.'). A 2-min video
+  = ~4-5 loops, one per PROGRESS step, a new beat every ~20-30 s. Mark each loop's parts in script.md.
 - EVERY new video gets its own unique style (visual look AND sound palette never reused from earlier
   episodes). Background music must keep changing within the video, section to section, in a smooth, good way.
 - Music: matched to each scene's mood (`thriller`, `drive`, `stakes`, `emotional`), energetic, under the voice;
