@@ -318,6 +318,13 @@ CUES = {
     "freefall":      (140, [[50, 53, 57, 60], [50, 53, 57, 61], [48, 52, 55, 58], [49, 52, 56, 59]], "freefall"),
     "kaleido":       (112, [[62, 66, 69, 73], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 68]], "kaleido"),
     "time_swell":    (96, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "time_swell"),
+    # ep14 '3 AM Cinema' (all new)
+    "lullaby_3am":   (72, [[57, 60, 64, 69], [53, 57, 60, 64], [50, 53, 57, 62], [52, 56, 59, 64]], "lullaby_3am"),
+    "projector":     (92, [[50, 53, 57, 60], [46, 50, 53, 57], [48, 51, 55, 58], [45, 49, 52, 57]], "projector"),
+    "alarm_pulse":   (124, [[52, 55, 59, 62], [52, 55, 59, 62], [48, 52, 55, 59], [50, 53, 57, 60]], "alarm_pulse"),
+    "midnight_lofi": (78, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 60, 64, 67]], "midnight_lofi"),
+    "day_whistle":   (116, [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [65, 69, 72, 76]], "day_whistle"),
+    "sunrise_keys":  (88, [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [67, 71, 74, 77]], "sunrise_keys"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -757,6 +764,95 @@ def _ep13(buf, style, t0, b, ch, beat, rng):
         _add(buf, t0, sub808(mtof(root), bar * 0.8, 0.09), 0)
 
 
+EP14 = ("lullaby_3am", "projector", "alarm_pulse", "midnight_lofi", "day_whistle", "sunrise_keys")
+
+
+def musicbox_w(f, dur, vel, wow=0.006):
+    """Worn music-box tine: bright, slightly detuned and wobbly (a lullaby that's a bit off at 3 AM)."""
+    x = _t(dur)
+    ff = f * (1 + wow * np.sin(2 * np.pi * 0.7 * x))
+    ph = 2 * np.pi * np.cumsum(ff) / SR
+    return ((np.sin(ph) + 0.35 * np.sin(ph * 4.2) * np.exp(-x * 20) + 0.15 * np.sin(ph * 2.01)) * np.exp(-x * 3.2) * vel).astype(np.float32)
+
+
+def whistle_n(f, dur, vel):
+    x = _t(dur)
+    vib = 1 + 0.012 * np.sin(2 * np.pi * 5.5 * x) * np.minimum(1, x / 0.15)
+    env = np.minimum(1, x / 0.04) * np.minimum(1, np.maximum(0, dur - x) / 0.08)
+    return (np.sin(2 * np.pi * np.cumsum(f * vib) / SR) * env * vel).astype(np.float32)
+
+
+def proj_click(vel, rng):
+    x = _t(0.03)
+    b, a = signal.butter(2, [1500 / (SR / 2), 6000 / (SR / 2)], "band")
+    return (signal.lfilter(b, a, rng.normal(0, 1, len(x))) * np.exp(-x * 160) * vel).astype(np.float32)
+
+
+def _ep14(buf, style, t0, b, ch, beat, rng):
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "lullaby_3am":             # bedroom at 3 AM: wobbly music box, low drone, soft heartbeat kick
+        seq = [3, 2, 1, 2, 3, 1, 0, 1]
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, musicbox_w(mtof(ch[seq[k]] + 12), 1.2, 0.05), 0.35 * math.sin(k))
+        _add(buf, t0, pad([mtof(root + 12), mtof(root + 19)], bar + 0.6, 0.05, 0.1), 0)
+        _add(buf, t0, kick(0.22), 0)
+        _add(buf, t0 + 0.3 * beat, kick(0.14), 0)
+        _add(buf, t0 + 2 * beat, kick(0.18), 0)
+    elif style == "projector":             # memory cinema: projector-click 16ths, pizzicato bass, tremolo strings
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, proj_click(0.05 if k % 4 else 0.08, rng), 0.5)
+        for k, m in enumerate((0, 0, 2, 1)):
+            _add(buf, t0 + k * beat, pluck(mtof(ch[m] - 12), 0.4, 0.12), -0.2)
+        trem = strings([mtof(m + 12) for m in ch[1:]], bar + 0.3, 0.07, 1400)
+        tt = np.arange(len(trem)) / SR
+        _add(buf, t0, trem * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 8 * tt))), 0)
+        _add(buf, t0, kick(0.35), 0)
+        _add(buf, t0 + 2 * beat, snare(0.1, rng), 0)
+    elif style == "alarm_pulse":           # control room: pulsing saw 16ths, two-tone klaxon synth, four-on-the-floor
+        for k in range(16):
+            _add(buf, t0 + k * beat / 4, saw(mtof(ch[k % 2] + 12), beat / 5, 0.03, cut=2400), 0.3 * (-1) ** k)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.5), 0)
+            _add(buf, t0 + k * beat + beat / 2, hat(0.05, rng), 0.3)
+        if b % 2 == 1:
+            for k, m in enumerate((12, 8, 12, 8)):
+                _add(buf, t0 + k * beat / 2 + 2 * beat, square(mtof(ch[0] + m), beat / 2.2, 0.03, 0.5, decay=2), 0)
+        _add(buf, t0, sub808(mtof(root), bar * 0.9, 0.11), 0)
+    elif style == "midnight_lofi":         # 3 AM brain: lazy swung drums, dusty e-piano, soft sub
+        for k, off in enumerate((0, 0.66, 2, 2.66)):
+            _add(buf, t0 + off * beat, epiano(mtof(ch[k % 4] + 12), beat * 1.4, 0.05), 0.2 * (k - 1.5))
+        for k in (0, 2.5):
+            _add(buf, t0 + k * beat, kick(0.38), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, snare(0.12, rng), 0.1)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2 + (0.06 if k % 2 else 0), hat(0.03, rng), 0.35)
+        _add(buf, t0, sub808(mtof(root), bar * 0.85, 0.09), 0)
+    elif style == "day_whistle":           # the head fake: bright daytime groove, whistled hook, claps, bouncy bass
+        mel = [(0, 3, 0.5), (0.5, 2, 0.5), (1, 3, 1.0), (2.5, 1, 0.5), (3, 2, 1.0)]
+        for (o, i, d) in mel:
+            _add(buf, t0 + o * beat, whistle_n(mtof(ch[i] + 12), d * beat, 0.05), 0.2)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, pluck(mtof(ch[(k * 2) % 4] + 12), 0.3, 0.05), -0.4)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.14, rng), 0)
+        for k, o in enumerate((0, 1.5, 2, 3.5)):
+            _add(buf, t0 + o * beat, synth_bass(mtof(root + (12 if k % 2 else 0)), beat * 0.45, 0.1, 0.6), 0)
+    elif style == "sunrise_keys":          # the fix / ending: warm piano, swelling strings, steady soft drums
+        for k, off in enumerate((0, 1, 1.5, 2, 3)):
+            _add(buf, t0 + off * beat, piano(mtof(ch[k % 4] + 12), 1.4, 0.06), 0.25 * (k - 2))
+        _add(buf, t0, piano(mtof(root + 12), bar, 0.07), 0)
+        _add(buf, t0, strings([mtof(m) for m in ch], bar + 0.4, 0.06, 1100), 0)
+        _add(buf, t0, kick(0.4), 0)
+        _add(buf, t0 + 2.5 * beat, kick(0.28), 0)
+        _add(buf, t0 + 2 * beat, snare(0.12, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.025, rng), 0.3)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -770,6 +866,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP14:
+            _ep14(buf, style, t0, b, ch, beat, rng)
             continue
         if style in EP13:
             _ep13(buf, style, t0, b, ch, beat, rng)
@@ -1170,6 +1269,56 @@ def sfx(name, rng=None):
         x = _t(1.0)
         f = 300 * 2 ** (x * 3)
         return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.05 * np.sin(2 * np.pi * 30 * x))) / SR) * np.sin(np.pi * x) * 0.14
+    if name == "projector":                  # ep14: film projector rattle starting up
+        x = _t(1.2)
+        out = np.zeros_like(x)
+        rate = 8 + 16 * np.minimum(1, x / 0.6)
+        ph = np.cumsum(rate) / SR
+        hits = np.where(np.diff(np.floor(ph), prepend=0) > 0)[0]
+        for h in hits:
+            c = proj_click(0.5, rng)
+            out[h:h + len(c)] += c[: len(out) - h]
+        hum = np.sin(2 * np.pi * 110 * x) * 0.05 * np.minimum(1, x / 0.4)
+        return (out + hum) * np.minimum(1, (1.2 - x) / 0.2)
+    if name == "proj_off":                   # projector winding down + clunk
+        x = _t(0.9)
+        out = np.zeros_like(x)
+        ph = np.cumsum(24 * np.maximum(0.05, 1 - x / 0.8)) / SR
+        for h in np.where(np.diff(np.floor(ph), prepend=0) > 0)[0]:
+            c = proj_click(0.4, rng)
+            out[h:h + len(c)] += c[: len(out) - h]
+        return out + sfx("thud", rng) * 0.3 if False else out
+    if name == "klaxon":                     # two-tone alarm
+        x = _t(1.0)
+        f = np.where((x * 4).astype(int) % 2 == 0, 660, 520)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        sq = np.sign(np.sin(ph)) * 0.5 + np.sin(ph) * 0.5
+        b, a = signal.butter(2, 3000 / (SR / 2), "low")
+        return signal.lfilter(b, a, sq) * 0.16 * np.minimum(1, (1.0 - x) / 0.1)
+    if name == "crickets":                   # night ambience
+        x = _t(2.0)
+        out = np.zeros_like(x)
+        for k in range(6):
+            t0 = k * 0.33 + rng.uniform(0, 0.05)
+            seg = (x > t0) & (x < t0 + 0.12)
+            out += np.sin(2 * np.pi * 4300 * x) * seg * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 60 * x))) * 0.05
+        return out
+    if name == "rustle":                     # blanket / duvet
+        x = _t(0.5)
+        b, a = signal.butter(2, [800 / (SR / 2), 5000 / (SR / 2)], "band")
+        env = np.sin(np.pi * np.clip(x / 0.5, 0, 1)) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * x)))
+        return signal.lfilter(b, a, rng.normal(0, 1, len(x))) * env * 0.25
+    if name == "bonk":                       # ball bonk
+        x = _t(0.25)
+        return (np.sin(2 * np.pi * np.cumsum(420 * (1 + 0.6 * np.exp(-x * 40))) / SR) * np.exp(-x * 22) * 0.4)
+    if name == "reel":                       # film reel spinning by
+        x = _t(0.8)
+        out = np.zeros_like(x)
+        ph = np.cumsum(30 + 20 * np.sin(np.pi * x / 0.8)) / SR
+        for h in np.where(np.diff(np.floor(ph), prepend=0) > 0)[0]:
+            c = proj_click(0.3, rng)
+            out[h:h + len(c)] += c[: len(out) - h]
+        return out * np.sin(np.pi * np.clip(x / 0.8, 0, 1)) + sfx("whoosh", rng)[: len(x)] * 0.5 if len(sfx("whoosh", rng)) >= len(x) else out
     if name == "firework":                   # ep12: launch whistle + boom + crackle
         x = _t(2.2)
         out = np.zeros_like(x)
