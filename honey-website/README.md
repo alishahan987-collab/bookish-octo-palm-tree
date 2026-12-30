@@ -9,7 +9,7 @@ Type: Jost (SIL Open Font License), via Google Fonts.
 ## Image and video credits
 Pexels, [Pexels License](https://www.pexels.com/license/). `https://www.pexels.com/photo/<id>/`, `https://www.pexels.com/video/<id>/`
 
-- Story photographs: 7087778, 4247129, 17027089, 27907499, 37305956, 8805023
+- Story photographs: 7087778, 34170476, 16368043, 4247129, 28462151, 11334353, 17027089, 8227208, 36813165, 27907499, 27907496, 37305956, 5634205, 8805023, 5634206
 - Jars: 5634210 (cut out), 17680083 (cropped, printed mark on the carton removed)
 - Interactive honeycomb video: 8841375, exported as 56 frames in `preview/img/turn/`
 
