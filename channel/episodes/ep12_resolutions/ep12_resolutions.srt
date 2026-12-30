@@ -1,0 +1,247 @@
+1
+00:00:00,080 --> 00:00:02,597
+Your New Year's resolution has an expiry date.
+
+2
+00:00:02,777 --> 00:00:04,868
+Fitness app Strava even gave it a name:
+
+3
+00:00:05,028 --> 00:00:05,796
+Quitter's Day.
+
+4
+00:00:05,976 --> 00:00:09,448
+In 2027, it lands on January 12th.
+
+5
+00:00:09,628 --> 00:00:11,526
+So why does your brain quit so fast?
+
+6
+00:00:11,706 --> 00:00:13,818
+January first feels like a superpower.
+
+7
+00:00:13,998 --> 00:00:15,940
+Scientists call it the fresh start effect:
+
+8
+00:00:16,100 --> 00:00:18,249
+after a new beginning, gym visits jump.
+
+9
+00:00:18,429 --> 00:00:19,816
+It feels like an old you...
+
+10
+00:00:19,976 --> 00:00:20,765
+and a new you.
+
+11
+00:00:20,945 --> 00:00:22,303
+But the new you has a problem.
+
+12
+00:00:22,483 --> 00:00:23,272
+Reason one:
+
+13
+00:00:23,432 --> 00:00:25,267
+motivation is a mood, not a plan.
+
+14
+00:00:25,447 --> 00:00:26,428
+The fireworks end,
+
+15
+00:00:26,588 --> 00:00:27,570
+the party's over...
+
+16
+00:00:27,750 --> 00:00:29,222
+and on a cold Tuesday morning,
+
+17
+00:00:29,382 --> 00:00:30,278
+the mood is gone.
+
+18
+00:00:30,458 --> 00:00:31,311
+Reason two:
+
+19
+00:00:31,471 --> 00:00:33,092
+you go from zero to everything.
+
+20
+00:00:33,272 --> 00:00:34,211
+Gym every day.
+
+21
+00:00:34,371 --> 00:00:35,139
+No sugar.
+
+22
+00:00:35,299 --> 00:00:36,216
+Wake up at five.
+
+23
+00:00:36,396 --> 00:00:40,770
+But in one study, a new habit took about 66 days to feel automatic,
+
+24
+00:00:40,930 --> 00:00:41,858
+not 21.
+
+25
+00:00:42,038 --> 00:00:43,830
+Most people quit before week three.
+
+26
+00:00:44,010 --> 00:00:44,864
+Reason three:
+
+27
+00:00:45,024 --> 00:00:45,941
+you miss one day.
+
+28
+00:00:46,121 --> 00:00:47,102
+And your brain says:
+
+29
+00:00:47,262 --> 00:00:48,542
+"Well, it's ruined anyway."
+
+30
+00:00:48,722 --> 00:00:50,536
+Psychologists actually call this
+
+31
+00:00:50,696 --> 00:00:51,741
+the what-the-hell effect.
+
+32
+00:00:51,921 --> 00:00:53,478
+One slip turns into giving up.
+
+33
+00:00:53,658 --> 00:00:54,490
+Reason four:
+
+34
+00:00:54,650 --> 00:00:55,696
+your goal is a don't.
+
+35
+00:00:55,876 --> 00:00:56,814
+"Don't eat junk."
+
+36
+00:00:56,974 --> 00:00:57,998
+"Stop scrolling."
+
+37
+00:00:58,178 --> 00:01:00,013
+In a study of over a thousand people,
+
+38
+00:01:00,173 --> 00:01:03,572
+goals about doing something beat goals about avoiding something.
+
+39
+00:01:03,752 --> 00:01:04,776
+But here's the twist.
+
+40
+00:01:04,956 --> 00:01:06,236
+Resolutions do work.
+
+41
+00:01:06,416 --> 00:01:11,024
+People who made one were about ten times more likely to succeed six months later
+
+42
+00:01:11,184 --> 00:01:13,061
+than people who just wanted to change.
+
+43
+00:01:13,241 --> 00:01:14,436
+The goal isn't broken.
+
+44
+00:01:14,596 --> 00:01:15,385
+The plan is.
+
+45
+00:01:15,565 --> 00:01:16,269
+Fix one:
+
+46
+00:01:16,429 --> 00:01:17,560
+use an if-then plan.
+
+47
+00:01:17,740 --> 00:01:19,020
+"If it's 7 a.m.,
+
+48
+00:01:19,180 --> 00:01:20,417
+then I put on my shoes."
+
+49
+00:01:20,597 --> 00:01:24,010
+In one study, about a third of people exercised regularly...
+
+50
+00:01:24,170 --> 00:01:26,579
+but with an if-then plan, 91 percent did.
+
+51
+00:01:26,759 --> 00:01:28,890
+Fix two: turn every "don't" into a "do".
+
+52
+00:01:29,050 --> 00:01:30,239
+Not "stop scrolling"...
+
+53
+00:01:30,399 --> 00:01:31,551
+"read ten pages".
+
+54
+00:01:31,731 --> 00:01:32,989
+Fix three: make it tiny.
+
+55
+00:01:33,149 --> 00:01:34,429
+Two push-ups. Two minutes.
+
+56
+00:01:34,589 --> 00:01:35,400
+Just show up.
+
+57
+00:01:35,580 --> 00:01:36,753
+Fix four: missed a day?
+
+58
+00:01:36,913 --> 00:01:37,895
+Never miss twice.
+
+59
+00:01:38,075 --> 00:01:39,525
+So when Quitter's Day comes...
+
+60
+00:01:39,705 --> 00:01:40,836
+let everyone else quit.
+
+61
+00:01:41,016 --> 00:01:42,040
+You'll still be running.
+
+62
+00:01:42,220 --> 00:01:43,201
+LOWKEY EXPLAINED.
