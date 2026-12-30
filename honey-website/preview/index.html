@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AL-MUMTAZ HONEY homepage preview</title>
+<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a premium family honey brand. A 3D glass jar fills with honey and can be turned by dragging, followed by a honey collection with a working basket and a scroll story from flowers to finished jar. Deep forest green, ivory and amber.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Decades of experience. Honey sourced directly from the hive.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Display&display=swap">
+<style>
+html,body{background:#102a20}
+:root{--green:#102a20;--green2:#1b4031;--ivory:#f5eedf;--gold:#d3b272;--amber:#c97a12;--brown:#33210f;--pad:clamp(20px,4.6vw,76px);--serif:"Libre Caslon Display",Georgia,serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;color:var(--brown);overflow-x:clip;color-scheme:light}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(2.7rem,7vw,6.4rem)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;font-weight:600;font-size:.82rem;letter-spacing:.08em;border-radius:2px;transition:background .25s,color .25s}
+.gold{background:var(--gold);color:var(--green)}.gold:hover{background:#e6cb93}
+.line{box-shadow:inset 0 0 0 1px currentColor}.line:hover{background:var(--ivory);color:var(--green)}
+.dark{background:var(--green);color:#fff}.dark:hover{background:var(--green2)}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:26px;padding:0 var(--pad);height:72px;color:var(--ivory);transition:background .3s}
+header.on{background:var(--green)}
+.brand{font:400 1.42rem/1 var(--serif);white-space:nowrap;margin-right:auto}
+header nav{display:none;gap:24px;font-size:.76rem;font-weight:500;letter-spacing:.06em}
+header nav a{padding:12px 0}header nav a:hover{color:var(--gold)}
+header .btn{min-height:44px;padding:0 18px;font-size:.76rem}
+.burger{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
+header .btn{white-space:nowrap}
+@media(max-width:520px){header{gap:10px}header .brand{font-size:clamp(1rem,4.7vw,1.3rem)}header .btn{padding:0 11px;font-size:.68rem;letter-spacing:.04em}}
+@media(min-width:1180px){header nav{display:flex}.burger{display:none}}
+dialog{border:0;padding:0;max-width:none;max-height:none;height:100dvh;margin:0 0 0 auto;width:min(440px,100vw);color:var(--ivory);background:var(--green);transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete,overlay .4s allow-discrete}
+dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateX(100%)}}
+dialog::backdrop{background:rgba(6,18,12,.6)}
+.pane{min-height:100%;display:flex;flex-direction:column;padding:14px var(--pad) 32px}
+.x{align-self:flex-end;width:48px;height:48px;margin-right:-12px;font-size:1.8rem;line-height:1}
+#menu a:not(.btn){font:400 2.05rem/1.1 var(--serif);padding:13px 0;border-bottom:1px solid rgba(211,178,114,.22)}
+#menu .btn{margin-top:28px}
+
+.hero{position:relative;min-height:100svh;background:radial-gradient(60% 60% at 74% 42%,#3f6a45 0,#214936 38%,transparent 75%),var(--green);color:var(--ivory);overflow:hidden;isolation:isolate}
+.sun{position:absolute;inset:-20% -10%;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 40%,rgba(255,214,134,.15) 46%,transparent 51%,rgba(255,214,134,.1) 57%,transparent 64%,rgba(255,214,134,.13) 69%,transparent 76%);filter:blur(16px)}
+.stage{position:absolute;right:0;top:0;width:60%;height:100%}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%}
+.stage img{object-fit:contain;transition:opacity .6s}
+.stage canvas{opacity:0;transition:opacity .8s;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+@media(min-width:861px){.stage{-webkit-mask:linear-gradient(transparent 56px,#000 150px);mask:linear-gradient(transparent 56px,#000 150px)}}
+@media(max-width:350px){header .brand{font-size:.92rem!important}.say .row{flex-direction:column}.say .btn{flex:none}.stage{height:calc(100% - 500px)!important}}
+.live canvas{opacity:1}.live img{opacity:0}
+.say{position:relative;pointer-events:none;min-height:100svh;padding:110px var(--pad) 60px;display:flex;flex-direction:column;justify-content:center;max-width:1500px}
+.say>*{pointer-events:auto}.say h1{pointer-events:none;font-size:clamp(3.6rem,9.6vw,9.4rem);line-height:.9;letter-spacing:-.03em}
+.say p{max-width:25em;margin:30px 0 34px;font-size:1.12rem;color:#e5dfcc}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.again{position:absolute;right:var(--pad);bottom:26px;min-height:44px;font-size:.92rem;color:#e5dfcc;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold)}
+@media(max-width:860px){.stage{width:100%;height:60svh;top:auto;bottom:0}.say{justify-content:flex-start;padding-top:92px;padding-bottom:0}.say h1{font-size:clamp(3.1rem,16vw,5.4rem)}.say p{margin:16px 0 18px;font-size:1rem;line-height:1.5}.say .btn{flex:1;padding:0 10px;font-size:.74rem;white-space:nowrap}.hero{min-height:max(100svh,850px)}.stage{height:calc(100% - 455px)}.again{bottom:10px;right:20px}}
+
+.facts{background:var(--ivory);display:grid;grid-template-columns:repeat(3,1fr);padding:0 var(--pad)}
+.facts p{font:400 clamp(1.4rem,2.2vw,2.1rem)/1.15 var(--serif);padding:46px 24px 46px 0;color:var(--green)}
+.facts p+p{border-left:1px solid #d9c9a5;padding-left:clamp(16px,3vw,48px)}
+@media(max-width:700px){.facts{grid-template-columns:1fr;padding-block:14px}.facts p{padding:18px 0}.facts p+p{border-left:0;border-top:1px solid #d9c9a5;padding-left:0}}
+
+.shop{background:var(--ivory);padding:clamp(60px,9vw,140px) var(--pad) clamp(80px,10vw,150px)}
+.shop h2{color:var(--green)}
+.shop>p{max-width:36em;margin:20px 0 44px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,32px)}
+.plate{height:clamp(360px,36vw,560px);display:grid;place-items:end center;perspective:900px;overflow:hidden}
+.plate img{height:88%;width:auto;margin-bottom:5%;filter:drop-shadow(0 26px 18px rgba(20,12,2,.32));transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--s,1))}
+.t-light .plate{background:radial-gradient(circle at 50% 40%,#f3dfae,#dfc07c)}
+.t-amber .plate{background:radial-gradient(circle at 50% 40%,#2f5c47,#143326)}
+.t-dark .plate{background:radial-gradient(circle at 50% 40%,#7a4a22,#3a2210)}
+.card h3{font-size:2.1rem;color:var(--green);margin:24px 0 8px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:14px 0 18px;font-size:.96rem}.card dt{color:#7b6444}
+.sizes{display:flex;gap:8px;border:0;padding:0;margin-bottom:18px}.sizes label{position:relative;flex:1}
+.sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.sizes span{display:grid;place-items:center;min-height:46px;border:1px solid #cdb98d;border-radius:2px;font-weight:500}
+.sizes input:checked+span{background:var(--green);color:var(--ivory);border-color:var(--green)}.sizes input:focus-visible+span{outline:2px solid var(--amber);outline-offset:3px}
+.card .btn{width:100%}
+@media(max-width:860px){.cards{grid-template-columns:1fr;gap:60px}.plate{height:min(112vw,480px)}}
+
+.intro{background:var(--green);color:var(--ivory);padding:clamp(80px,12vw,180px) var(--pad) clamp(50px,7vw,100px)}
+.intro h2{font-size:clamp(3.2rem,10.5vw,10.5rem);line-height:.92}
+.film{background:var(--green);height:760vh;position:relative;color:#fff}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.shot{position:absolute;inset:0;overflow:hidden;clip-path:inset(calc((1 - var(--in,0))*100%) 0 0 0);visibility:var(--v,hidden)}
+.shot>img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transform:scale(calc(1.16 - .16*var(--p,0)));filter:saturate(.86) contrast(1.04) sepia(.1)}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,26,18,.9) 0,rgba(9,26,18,.45) 36%,transparent 66%)}
+.txt{position:absolute;z-index:1;left:var(--pad);right:calc(var(--pad) + 30px);bottom:clamp(44px,8vh,90px);max-width:760px;opacity:var(--o,0)}
+.txt h3{font-size:clamp(2.9rem,8vw,7rem);margin-bottom:16px}.txt p{font-size:clamp(1.05rem,1.5vw,1.3rem);max-width:33em}
+.end{background:radial-gradient(60% 60% at 50% 45%,#3f6a45,#1a3f30 60%,var(--green))}.end::after{background:linear-gradient(0deg,var(--green) 12%,transparent 60%)}
+.trio{position:absolute;left:0;right:0;top:11%;height:52%;display:flex;justify-content:center;align-items:flex-end}
+.trio img{height:80%;width:auto;margin:0 -1.2%;filter:drop-shadow(0 24px 18px rgba(0,0,0,.45))}.trio img:nth-child(2){height:100%;z-index:1}
+.end .txt{max-width:none;right:var(--pad);text-align:center}.end .txt p{margin:auto}
+.rail{position:absolute;z-index:3;right:calc(var(--pad) - 8px);top:24%;bottom:24%;width:2px;background:rgba(255,255,255,.28)}.rail i{display:block;width:100%;height:100%;background:var(--gold);transform-origin:top;transform:scaleY(var(--t,0))}
+@media(max-width:700px){.trio{top:16%;height:42%}.trio img{margin:0 -5%}.rail{right:12px}}
+
+.next{background:var(--ivory);padding:clamp(80px,10vw,150px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:end}
+.next h2{color:var(--green);font-size:clamp(2.7rem,6vw,5.6rem)}.next p{max-width:34em}
+@media(max-width:860px){.next{grid-template-columns:1fr}}
+footer{background:var(--green);color:#d8d2bf;padding:50px var(--pad);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;font-size:.92rem}footer .brand{color:var(--ivory);font-size:clamp(2.2rem,6vw,4.4rem);white-space:normal}
+
+#bag h2{font-size:2.6rem;margin:8px 0 20px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid rgba(211,178,114,.25)}.item img{height:74px;width:auto}
+.qty{display:flex;align-items:center}.qty button{width:44px;height:44px;font-size:1.3rem}.qty b{min-width:18px;text-align:center;font-weight:500}
+#bag .foot{margin-top:auto;padding-top:26px}#bag .foot .btn{width:100%;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.film{height:auto}.pin{position:static;height:auto;overflow:visible}.shot{position:relative;height:92svh;clip-path:none;visibility:visible;--o:1;--p:1}.rail{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<header id="bar">
+  <a class="brand" href="#top">AL-MUMTAZ HONEY</a>
+  <nav aria-label="Main"></nav>
+  <button class="btn gold" data-bag>ORDER NOW</button>
+  <button class="burger" aria-label="Open menu" id="open"><svg width="24" height="14" stroke="currentColor" stroke-width="1.6"><path d="M0 2h24M0 12h24"/></svg></button>
+</header>
+<dialog id="menu" aria-label="Menu"><div class="pane"><button class="x" data-close aria-label="Close menu">&times;</button><button class="btn gold" data-bag>ORDER NOW</button></div></dialog>
+<dialog id="bag" aria-label="Your basket"><div class="pane"><button class="x" data-close aria-label="Close basket">&times;</button><h2>Your basket</h2><div id="items"></div><div class="foot"><p id="sum" role="status"></p><button class="btn gold" data-close>KEEP LOOKING</button></div></div></dialog>
+
+<main>
+<section class="hero" id="top">
+  <div class="sun"></div>
+  <div class="stage" id="stage"><img src="img/hero.webp" alt="Honey pouring from a wooden dipper into an AL-MUMTAZ HONEY jar"><canvas id="jar" tabindex="0" role="img" aria-label="3D honey jar. Drag, or use the left and right arrow keys, to turn it."></canvas></div>
+  <div class="say">
+    <h1>Nature’s<br>Golden<br>Heritage.</h1>
+    <p>Decades of experience. Honey sourced directly from the hive. A tradition of bringing nature’s sweetness to your home.</p>
+    <div class="row"><a class="btn gold" href="#honey">EXPLORE OUR HONEY</a><a class="btn line" href="#story">OUR STORY</a></div>
+  </div>
+  <button class="again" id="again" hidden>Pour again</button>
+</section>
+<section class="facts" aria-label="What we stand for"><p>Family Heritage Since the 1990s</p><p>Direct from the Hives</p><p>Delivered to Your Door</p></section>
+
+<section class="shop" id="honey">
+  <h2>Discover Our Honey</h2>
+  <p>Choose a jar and a size to start your order. Names, sizes and prices below are samples until yours are added.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="intro" id="story"><h2>Every Drop Has a Story.</h2></section>
+<section class="film" id="film" aria-label="From hive to jar"><div class="pin" id="pin"><div class="rail"><i></i></div></div></section>
+
+<section class="next" id="heritage"><h2>Built on Generations of Experience.</h2><p>Our family has been involved in honey production and trade since the 1990s. This part of the full site tells that story, beside your own family photograph.</p></section>
+</main>
+<footer><span class="brand">AL-MUMTAZ HONEY</span><span>From Our Hives to Your Home.<br>Homepage preview. Story photographs are licensed stock from Pexels.</span></footer>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const NAV = [['HOME','#top'],['OUR HONEY','#honey'],['OUR STORY','#story'],['FROM HIVE TO JAR','#film'],['OUR HERITAGE','#heritage']];
+const links = NAV.map(([t,h]) => `<a href="${h}">${t}</a>`).join('');
+$('header nav').innerHTML = links;
+$('#menu .x').insertAdjacentHTML('afterend', links);
+
+const HONEY = [
+  { id:'v1', tone:'light', name:'Honey Variety 01', look:'Pale gold' },
+  { id:'v2', tone:'amber', name:'Honey Variety 02', look:'Warm amber' },
+  { id:'v3', tone:'dark',  name:'Honey Variety 03', look:'Deep amber' },
+], SIZES = ['250 g','500 g','1 kg'];
+$('#cards').innerHTML = HONEY.map(h => `<article class="card t-${h.tone}" data-id="${h.id}">
+  <div class="plate"><img src="img/${h.tone}.webp" alt="Jar of ${h.name}, ${h.look.toLowerCase()} in colour" loading="lazy" width="640" height="760"></div>
+  <h3>${h.name}</h3><p>Your description of its taste, aroma and texture.</p>
+  <dl><dt>Colour</dt><dd>${h.look}</dd><dt>Floral source</dt><dd>To be confirmed</dd><dt>Price</dt><dd>To be added</dd></dl>
+  <fieldset class="sizes" aria-label="Jar size">${SIZES.map((s,i)=>`<label><input type="radio" name="${h.id}" value="${s}" ${i==1?'checked':''}><span>${s}</span></label>`).join('')}</fieldset>
+  <button class="btn dark" data-add="${h.id}">ORDER NOW</button></article>`).join('');
+
+// Basket
+const bag = new Map();
+const show = () => {
+  const n = [...bag.values()].reduce((a,b)=>a+b,0);
+  $('#items').innerHTML = [...bag].map(([k,q]) => { const [id,s]=k.split('|'), h=HONEY.find(x=>x.id==id); return `<div class="item"><img src="img/${h.tone}.webp" alt=""><div>${h.name}<br>${s}</div><div class="qty"><button data-q="-1" data-k="${k}" aria-label="One less ${h.name} ${s}">−</button><b>${q}</b><button data-q="1" data-k="${k}" aria-label="One more ${h.name} ${s}">+</button></div></div>`; }).join('');
+  $('#sum').textContent = n ? `${n} ${n==1?'jar':'jars'}. The full site continues to delivery details and WhatsApp checkout.` : 'Nothing here yet. Choose a honey to begin.';
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a'); if (!b) return;
+  if (b.dataset.add) { const k = b.dataset.add+'|'+document.querySelector(`input[name=${b.dataset.add}]:checked`).value; bag.set(k,(bag.get(k)||0)+1); }
+  if (b.dataset.k) { const q = bag.get(b.dataset.k)+ +b.dataset.q; q>0 ? bag.set(b.dataset.k,q) : bag.delete(b.dataset.k); show(); return; }
+  if (b.dataset.add || 'bag' in b.dataset) { $('#menu').close(); show(); if (!$('#bag').open) $('#bag').showModal(); }
+  if ('close' in b.dataset || b.closest('#menu')?.contains(b) && b.tagName=='A') b.closest('dialog').close();
+});
+$('#open').onclick = () => $('#menu').showModal();
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target===d) d.close(); });
+
+// Jars lean toward the pointer
+for (const p of document.querySelectorAll('.plate')) {
+  p.addEventListener('pointermove', e => { if (e.pointerType!='mouse') return; const r=p.getBoundingClientRect(); p.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*26+'deg'); p.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*12+'deg'); p.style.setProperty('--s',1.04); });
+  p.addEventListener('pointerleave', () => p.removeAttribute('style'));
+}
+
+// Hive to jar film
+const STEPS = [
+  ['The flowers','It begins in nature. Bees travel between flowers, collecting nectar that eventually becomes the honey we cherish.','Honeybee gathering nectar from a purple flower','45% 50%'],
+  ['The hives','Behind every harvest is the work of countless bees and the experience of dedicated beekeepers.','Beekeeper lifting a frame from a hive','72% 40%'],
+  ['The harvest','Our honey journey begins at the source, with careful harvesting directly from the hives.','Beekeeper holding a honeycomb frame','45% 50%'],
+  ['Extraction','The wax cappings are cut away and golden honey flows from the comb.','Hands cutting capped honeycomb from its frame','50% 50%'],
+  ['Cleaning and processing','The honey settles and is strained, then checked before it is prepared for packing.','Fresh honey and comb in a wooden bowl','50% 60%'],
+  ['Bottling','Honey is poured into clean glass jars, then sealed with care.','Honey pouring from a dipper into a glass jar','50% 62%'],
+];
+$('#pin').insertAdjacentHTML('afterbegin', STEPS.map(([h,p,a,pos],i)=>`<article class="shot" style="--pos:${pos}"><img src="img/s${i+1}.jpg" alt="${a}" ${i?'loading="lazy"':''}><div class="txt"><h3>${h}</h3><p>${p}</p></div></article>`).join('')
+ + `<article class="shot end"><div class="trio">${['light','amber','dark'].map(t=>`<img src="img/${t}.webp" alt="">`).join('')}</div><div class="txt"><h3>From us to you</h3><p>From Our Hives to Your Home.</p></div></article>`);
+const shots = [...document.querySelectorAll('.shot')], film = $('#film'), clamp = x => Math.min(1,Math.max(0,x));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scrub() {
+  $('#bar').classList.toggle('on', scrollY > 40);
+  if (calm) return;
+  const r = film.getBoundingClientRect(), t = clamp(-r.top/(r.height-innerHeight)), x = t*(shots.length-.4);
+  if (r.top > innerHeight || r.bottom < 0) return;
+  shots.forEach((s,i) => {
+    const inn = i ? clamp((x-i+.35)/.35) : 1, next = i<shots.length-1 ? clamp((x-i-.65)/.35) : 0, e = 1-(1-inn)**3;
+    s.style.setProperty('--in',e); s.style.setProperty('--v', inn>0&&next<1?'visible':'hidden');
+    s.style.setProperty('--p',clamp((x-i+.35)/1.35)); s.style.setProperty('--o',Math.min(i?clamp((x-i+.1)/.18):1,1-clamp((x-i-.6)/.15)*(i<shots.length-1)));
+  });
+  $('.rail').style.setProperty('--t',t);
+}
+addEventListener('scroll', scrub, { passive:true }); addEventListener('resize', scrub); scrub();
+
+// 3D jar, with the still image left in place if WebGL is unavailable
+import('./jar.js').then(async ({ createJar }) => {
+  const jar = await createJar($('#jar')); $('#stage').classList.add('live');
+  $('#again').hidden = false; $('#again').onclick = () => jar.pourAgain();
+}).catch(e => console.warn('3D jar unavailable:', e.message));
+</script>
+</body>
+</html>
