@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AL-MUMTAZ HONEY homepage preview</title>
-<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a family honey brand. Bright yellow and green, with a real honey jar that leans toward the pointer, an interactive video of a honeycomb frame that turns as you drag, a spacious two-column honey collection with colour filters, quick add and a working basket, and a story in small photo groups from flowers to jar.">
+<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a family honey brand. Bright yellow and green, with a real honey jar that leans toward the pointer, an interactive video of a honeycomb frame that turns as you drag, a spacious two-column honey collection with colour filters, quick add and a working basket, honey that pours down to open the page and menu, and a 3D honey drop with photos circling it that leads into the story from flowers to jar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Decades of experience. Honey sourced directly from the hive.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,8 +110,15 @@ dialog::backdrop{background:rgba(6,18,12,.6)}
 .sizes input:checked+span{background:var(--green);color:var(--white);border-color:var(--green)}.sizes input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
 #item .btn{width:100%;margin-top:4px}
 
-.intro{background:var(--green);color:var(--yellow);padding:clamp(100px,14vw,220px) var(--pad)}
-.intro h2{font-size:clamp(2.6rem,6.3vw,6rem);line-height:1.04}
+.intro{background:#06241a;color:var(--yellow);height:340vh}
+.stage{position:sticky;top:72px;height:calc(100vh - 72px);height:calc(100svh - 72px);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;isolation:isolate;background:radial-gradient(circle at 50% 38%,rgba(255,190,40,.34) 0,rgba(60,120,60,.2) 26%,transparent 58%)}
+.stage:active{cursor:grabbing}.stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ring figure{position:absolute;left:50%;top:38%;width:clamp(92px,13vw,190px);aspect-ratio:4/5;margin:0;border-radius:10px;overflow:hidden;opacity:0;will-change:transform}
+.ring img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stage .cap{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:clamp(48px,9vh,96px);text-align:center;opacity:var(--a,1)}
+.stage .cap p{margin-top:16px;color:#e9e6cf}
+.stage .out{position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:var(--pad);color:var(--green);background:var(--yellow);opacity:var(--b,0)}.stage .out p{font-size:clamp(1.7rem,3.4vw,3rem);line-height:1.25;font-weight:500;max-width:17em}
+.intro h2{font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.06}
 .film{background:var(--white);padding:clamp(100px,12vw,190px) var(--pad);display:grid;gap:clamp(110px,14vw,230px);max-width:1500px;margin:auto}
 .steps-bg{background:var(--white)}
 .step{display:grid;grid-template-columns:minmax(0,620px) minmax(0,400px);justify-content:space-between;align-items:center;gap:clamp(36px,7vw,130px)}
@@ -151,7 +158,7 @@ header .brand{font-size:clamp(.86rem,4.2vw,1.1rem)}
 .cards,.cards.big{gap:52px 3px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.big{grid-template-columns:minmax(0,1fr)}
 .tabs{gap:26px}.plus{width:46px;height:46px}.pick{height:46px;right:46px}.pick button{font-size:.76rem;white-space:nowrap}
 .meta{padding:8px 14px 0;font-size:.8rem}.meta .open{font-size:.88rem}.cards.big .meta{padding-inline:var(--pad)}
-.intro{padding-block:136px}.intro h2{font-size:2.7rem;line-height:1.08}
+.intro{height:300vh}.intro h2{font-size:2.15rem;line-height:1.1}.ring figure{width:25vw}
 .film{padding-block:112px 124px}.step h3{font-size:1.65rem;margin:18px 0 12px}
 .next{padding-block:132px;gap:32px}
 footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
@@ -165,7 +172,9 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
 .side{transform:translateY(calc((.5 - var(--p,.5))*34px))}
 }
 @media(max-width:350px){:root{--pad:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.turn{height:auto}.turn .view{position:static;height:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.turn{height:auto}.turn .view{position:static;height:auto}.intro{height:200vh}}
+#pour{position:fixed;inset:0;z-index:40;pointer-events:none;background:var(--green);animation:gone 0s 4s forwards}#pour svg{width:100%;height:100%;display:block}@keyframes gone{to{visibility:hidden}}
+#menu{width:100vw;transform:none;background:var(--yellow);transition:none}#menu .pane{background:var(--green)}@starting-style{#menu[open]{transform:none}}
 </style>
 </head>
 <body>
@@ -176,6 +185,8 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
   <button class="burger" aria-label="Open menu" id="open"><svg width="24" height="14" stroke="currentColor" stroke-width="1.6"><path d="M0 2h24M0 12h24"/></svg></button>
   <button class="bagbtn" data-bag aria-label="Open basket"><svg width="22" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h18l-1 14H3L2 8ZM7 10V6a4 4 0 0 1 8 0v4"/></svg><b id="count"></b></button>
 </header>
+<div id="pour" aria-hidden="true"><svg preserveAspectRatio="none"><path fill="#0a3527"/><path fill="none" stroke="#f2a900" stroke-width="9" stroke-linejoin="round"/></svg></div>
+<noscript><style>#pour{display:none}</style></noscript>
 <dialog id="menu" aria-label="Menu"><div class="pane"><button class="x" data-close aria-label="Close menu">&times;</button><button class="btn gold" data-bag>ORDER NOW</button></div></dialog>
 <dialog id="bag" aria-label="Your basket"><div class="pane"><button class="x" data-close aria-label="Close basket">&times;</button><h2>Your basket</h2><div id="items"></div><div class="foot"><p id="sum" role="status"></p><button class="btn gold" data-close>KEEP LOOKING</button></div></div></dialog>
 
@@ -208,7 +219,12 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
   <div class="cards" id="cards"></div>
 </section>
 
-<section class="intro" id="story"><h2>Every Drop Has a Story.</h2></section>
+<section class="intro" id="story"><div class="stage">
+  <div class="ring"><figure><img src="img/s1a.jpg" alt="Honeybee on a purple flower" loading="lazy" draggable="false"></figure><figure><img src="img/s2a.jpg" alt="Beekeeper lifting a frame from a hive" loading="lazy" draggable="false"></figure><figure><img src="img/s3a.jpg" alt="Beekeeper holding a honeycomb frame" loading="lazy" draggable="false"></figure><figure><img src="img/s4a.jpg" alt="Hands lifting a slab of cut honeycomb" loading="lazy" draggable="false"></figure><figure><img src="img/s5a.jpg" alt="Fresh honey and comb in a wooden bowl" loading="lazy" draggable="false"></figure></div>
+  <canvas aria-hidden="true"></canvas>
+  <div class="cap"><h2>Every Drop Has a Story.</h2><p>Drag to turn, scroll to follow the honey.</p></div>
+  <div class="out"><p>From the first flower to your table, in seven steps.</p></div>
+</div></section>
 <section class="steps-bg" aria-label="From hive to jar"><div class="film" id="film"></div></section>
 
 <section class="next" id="heritage"><h2>Built on Generations of Experience.</h2><p>Our family has been involved in honey production and trade since the 1990s. This part of the full site tells that story, beside your own family photograph.</p></section>
@@ -318,5 +334,6 @@ if (!calm) {
   addEventListener('scroll', move, { passive:true }); addEventListener('resize', size); size();
 }
 </script>
+<script src="honey.js"></script>
 </body>
 </html>

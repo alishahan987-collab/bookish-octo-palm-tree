@@ -14,3 +14,7 @@ Pexels, [Pexels License](https://www.pexels.com/license/). `https://www.pexels.c
 - Interactive honeycomb video: 8841375, exported as 56 frames in `preview/img/turn/`
 
 These are stand-ins. Replace them with the business's own photographs before launch, the jars above all.
+
+## Honey effects
+
+`preview/honey.js` draws the opening pour, the menu pour and the 3D drop in the story. It has no libraries. It lowers its own resolution on slow phones, plays the opening once per visit, and respects the reduced motion setting.
