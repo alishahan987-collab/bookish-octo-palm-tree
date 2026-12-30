@@ -332,6 +332,14 @@ CUES = {
     "reel_swing":    (132, [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 70], [57, 61, 64, 67]], "reel_swing"),
     "walkback_pizz": (100, [[52, 55, 59, 62], [53, 56, 60, 63], [50, 53, 57, 60], [52, 56, 59, 62]], "walkback_pizz"),
     "bright_keys":   (112, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], "bright_keys"),
+    # ep16 'Risograph Pop' (all new; every cue quotes the episode's own 5-note earworm, JINGLE)
+    "uke_clap":       (116, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], "uke_clap"),
+    "musicbox_night": (70,  [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]], "musicbox_night"),
+    "beatbox_studio": (96,  [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [57, 60, 64, 67]], "beatbox_studio"),
+    "kazoo_pop":      (124, [[60, 64, 67, 72], [65, 69, 72, 77], [57, 60, 64, 69], [67, 71, 74, 79]], "kazoo_pop"),
+    "loop_tape":      (100, [[62, 65, 69, 72], [62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70]], "loop_tape"),
+    "lab_bounce":     (108, [[60, 64, 67, 71], [62, 65, 69, 72], [64, 67, 71, 74], [57, 60, 64, 67]], "lab_bounce"),
+    "lofi_fix":       (84,  [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71], [57, 60, 64, 67]], "lofi_fix"),
     "indie_hope":  (112, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "indie_hope"),
     "musicbox":    (80, [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], "musicbox"),
     "uplift":    (92, [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]], "uplift"),
@@ -972,6 +980,143 @@ def _ep15(buf, style, t0, b, ch, beat, rng):
         _add(buf, t0 + 2 * beat, synth_bass(mtof(root + 7), beat * 1.8, 0.09, 0.4), 0)
 
 
+EP16 = ("uke_clap", "musicbox_night", "beatbox_studio", "kazoo_pop", "loop_tape", "lofi_fix", "lab_bounce")
+# the episode's own earworm: "do-do-DO-do-do": familiar up-then-down contour with one unexpected leap (offsets from C)
+JINGLE = [(0.0, 0, 0.5), (0.5, 4, 0.5), (1.0, 9, 1.0), (2.0, 7, 0.5), (2.5, 4, 1.0)]
+
+
+def uke(f, dur, vel, rng):
+    """Ukulele: bright nylon pluck, short and woody."""
+    x = _t(dur)
+    ph = 2 * np.pi * f * x
+    tone = np.sin(ph) + 0.55 * np.sin(2 * ph) * np.exp(-x * 9) + 0.3 * np.sin(3 * ph) * np.exp(-x * 14)
+    return (tone * np.minimum(1, x / 0.002) * np.exp(-x * 7) * vel).astype(np.float32)
+
+
+def kazoo(f, dur, vel):
+    """Kazoo: buzzy, nasal, wobbly."""
+    x = _t(dur)
+    ff = f * (1 + 0.01 * np.sin(2 * np.pi * 6 * x))
+    ph = (np.cumsum(ff) / SR) % 1.0
+    raw = 2 * ph - 1 + 0.6 * np.sign(np.sin(2 * np.pi * np.cumsum(ff) / SR))
+    b, a = signal.butter(2, [500 / (SR / 2), 2600 / (SR / 2)], "band")
+    env = np.minimum(1, x / 0.02) * np.minimum(1, np.maximum(0, dur - x) / 0.05)
+    return (signal.lfilter(b, a, raw) * env * vel).astype(np.float32)
+
+
+def _lp16(x, k):
+    return np.convolve(x, np.ones(k) / k, "same")
+
+
+def bbx(kind, vel, rng):
+    """Beatbox mouth drums: 'b' kick, 'k' rimshot-snare, 't' hat."""
+    if kind == "b":
+        x = _t(0.18)
+        return (np.sin(2 * np.pi * np.cumsum(60 + 90 * np.exp(-x * 40)) / SR) * np.exp(-x * 22) + _lp16(rng.normal(0, 1, len(x)), 6) * np.exp(-x * 80) * 0.4) * vel
+    if kind == "k":
+        x = _t(0.14)
+        b, a = signal.butter(2, [900 / (SR / 2), 4500 / (SR / 2)], "band")
+        return signal.lfilter(b, a, rng.normal(0, 1, len(x))) * np.exp(-x * 35) * vel * 1.4
+    x = _t(0.06)
+    b, a = signal.butter(2, 5000 / (SR / 2), "high")
+    return signal.lfilter(b, a, rng.normal(0, 1, len(x))) * np.exp(-x * 70) * vel
+
+
+def _jingle(buf, t0, beat, base, inst, vel, pan=0.0, upto=5, rng=None):
+    for k, (o, m, d) in enumerate(JINGLE[:upto]):
+        f = mtof(base + m)
+        if inst == "glock":
+            sig_ = bell(f * 2, 1.2, vel)
+        elif inst == "box":
+            sig_ = musicbox_w(f * 2, 1.6, vel)
+        elif inst == "kazoo":
+            sig_ = kazoo(f, d * beat * 0.92, vel)
+        elif inst == "square":
+            sig_ = square(f, d * beat * 0.9, vel, 0.25, 0.006)
+        elif inst == "uke":
+            sig_ = uke(f, 0.6, vel, rng)
+        else:
+            sig_ = epiano(f, d * beat * 1.5, vel)
+        _add(buf, t0 + o * beat, sig_, pan)
+
+
+def _ep16(buf, style, t0, b, ch, beat, rng):
+    root = ch[0] - 24
+    bar = 4 * beat
+    if style == "uke_clap":                # everyday scenes: strummed uke, handclaps, glock quotes the earworm
+        for o, d in ((0, 1), (1, -1), (1.5, 1), (2.5, -1), (3, 1), (3.5, -1)):
+            for i, m in enumerate(ch[::d]):
+                _add(buf, t0 + o * beat + i * 0.012, uke(mtof(m), 0.5, 0.035, rng), 0.25)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, clap(0.13, rng), 0.05)
+        _add(buf, t0, kick(0.35), 0)
+        _add(buf, t0 + 2 * beat, kick(0.3), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, hat(0.02, rng), 0.35)
+        _add(buf, t0, synth_bass(mtof(root), beat * 1.6, 0.1, 0.3), 0)
+        _add(buf, t0 + 2 * beat, synth_bass(mtof(root + 7), beat * 1.6, 0.09, 0.3), 0)
+        if b % 2 == 0:
+            _jingle(buf, t0, beat, 72, "glock", 0.035, -0.3)
+    elif style == "musicbox_night":        # 2 AM: the earworm on a worn music box, slow and a little off
+        _jingle(buf, t0, beat, 72, "box", 0.06, 0.2)
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.6, 0.035, 0.2), 0)
+        _add(buf, t0, crackle(bar, 0.05, rng), 0)
+        _add(buf, t0, kick(0.16), 0)
+    elif style == "beatbox_studio":        # inside the head: beatbox groove, tape-wobble chip lead plays the loop
+        pat = "b.t.k.t.b.btk.tt"
+        for k, c in enumerate(pat):
+            if c != ".":
+                _add(buf, t0 + k * beat / 4, bbx(c, 0.16 if c != "t" else 0.05, rng), 0.0 if c != "t" else 0.3)
+        for o, m in ((0, 0), (1.5, 0), (2, 7), (3, 5)):
+            _add(buf, t0 + o * beat, sub808(mtof(root + m), beat * 0.9, 0.1), 0)
+        _jingle(buf, t0, beat, 72, "square", 0.02, 0.25)
+    elif style == "kazoo_pop":             # the catchy formula: kazoo + glock pop, bouncy and silly
+        _jingle(buf, t0, beat, 72 if b % 2 == 0 else 74, "kazoo", 0.05, -0.15)
+        for k in range(4):
+            _add(buf, t0 + k * beat, kick(0.42), 0)
+            if k % 2:
+                _add(buf, t0 + k * beat, clap(0.14, rng), 0)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2, synth_bass(mtof(root + (12 if k % 2 else 0)), beat * 0.4, 0.1, 0.6), 0)
+            _add(buf, t0 + k * beat / 2, hat(0.03, rng), 0.35)
+        _add(buf, t0 + 3.5 * beat, bell(mtof(ch[3] + 24), 0.8, 0.03), 0.5)
+    elif style == "loop_tape":             # the unfinished loop: the earworm is cut off after 3 notes, over and over
+        _jingle(buf, t0, beat, 74, "keys", 0.05, -0.2, upto=3)
+        _jingle(buf, t0 + 2 * beat, beat, 74, "keys", 0.04, 0.2, upto=3)
+        _add(buf, t0, pad([mtof(m) for m in ch], bar + 0.4, 0.03, 0.3), 0)
+        for k in range(4):
+            _add(buf, t0 + k * beat, tock(0.04, k == 0), -0.3)
+        _add(buf, t0, kick(0.32), 0)
+        _add(buf, t0 + 2.5 * beat, kick(0.22), 0)
+        _add(buf, t0 + 2 * beat, snare(0.08, rng), 0.1)
+        _add(buf, t0, crackle(bar, 0.06, rng), 0)
+    elif style == "lab_bounce":            # the lab: clean marimba pulse, finger snaps, glock quotes the earworm up high
+        for k in range(8):
+            m = ch[(0, 2, 1, 3, 2, 1, 3, 2)[k]] + 12
+            _add(buf, t0 + k * beat / 2, marimba(mtof(m), 0.4, 0.06 if k % 2 == 0 else 0.04), 0.35 * (-1) ** k)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, clap(0.09, rng), 0.2)
+        _add(buf, t0, kick(0.34), 0)
+        _add(buf, t0 + 2 * beat, kick(0.28), 0)
+        _add(buf, t0, synth_bass(mtof(root), beat * 1.8, 0.09, 0.3), 0)
+        _add(buf, t0 + 2 * beat, synth_bass(mtof(root + 5), beat * 1.8, 0.08, 0.3), 0)
+        if b % 4 == 1:
+            _jingle(buf, t0, beat, 84, "glock", 0.025, 0.4)
+    elif style == "lofi_fix":              # the fixes: calm lo-fi, warm keys, vinyl; the jingle finally gets its ending
+        for i, m in enumerate(ch):
+            _add(buf, t0 + i * 0.02, epiano(mtof(m), bar * 0.9, 0.035), -0.2 + 0.13 * i)
+        _add(buf, t0, kick(0.32), 0)
+        _add(buf, t0 + 2.5 * beat, kick(0.24), 0)
+        for k in (1, 3):
+            _add(buf, t0 + k * beat, snare(0.07, rng), 0.1)
+        for k in range(8):
+            _add(buf, t0 + k * beat / 2 + (0.03 if k % 2 else 0), hat(0.02, rng), 0.3)
+        _add(buf, t0, synth_bass(mtof(root), bar * 0.8, 0.08, 0.3), 0)
+        _add(buf, t0, crackle(bar, 0.08, rng), 0)
+        if b % 4 == 3:
+            _jingle(buf, t0, beat, 72, "uke", 0.04, 0.3, rng=rng)
+
+
 def music_cue(name, dur, seed=0):
     bpm, chords, style = CUES[name]
     rng = np.random.default_rng(seed + len(name))
@@ -985,6 +1130,9 @@ def music_cue(name, dur, seed=0):
         root = ch[0] - 24 if style != "mystery" else ch[0] - 24
         if style.startswith("chip"):
             _chip(buf, style, t0, b, ch, beat, rng)
+            continue
+        if style in EP16:
+            _ep16(buf, style, t0, b, ch, beat, rng)
             continue
         if style in EP15:
             _ep15(buf, style, t0, b, ch, beat, rng)
@@ -1493,6 +1641,46 @@ def sfx(name, rng=None):
     if name == "bulb":                       # idea lightbulb ping
         x = _t(0.5)
         return (np.sin(2 * np.pi * np.cumsum(1200 + 600 * np.minimum(1, x / 0.05)) / SR) * np.exp(-x * 7) * 0.3).astype(np.float32)
+    if name == "jingle":                     # ep16: the earworm itself, hummed (soft vocal-ish 'mm' tone)
+        x = _t(1.9)
+        out = np.zeros_like(x)
+        beat = 60 / 116
+        for o, m, d in JINGLE:
+            y = _t(d * beat * 0.95)
+            f = mtof(72 + m) * (1 + 0.008 * np.sin(2 * np.pi * 5 * y))
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            tone = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.minimum(1, y / 0.03) * np.minimum(1, (y[-1] - y + 1e-3) / 0.05)
+            i = int(o * beat * SR)
+            out[i:i + len(tone)] += tone[: len(out) - i] * 0.22
+        return out.astype(np.float32)
+    if name == "chew":                       # squishy gum chewing (3 chews)
+        x = _t(0.9)
+        out = np.zeros_like(x)
+        for k in range(3):
+            y = _t(0.16)
+            c = lp(rng.normal(0, 1, len(y)), 8) * np.sin(np.pi * y / 0.16) ** 2 * 0.7
+            i = int(k * 0.28 * SR)
+            out[i:i + len(c)] += c
+        return out.astype(np.float32)
+    if name == "gum_pop":                    # bubble-gum bubble pops
+        x = _t(0.12)
+        return (np.sin(2 * np.pi * np.cumsum(700 - 3000 * x) / SR) * np.exp(-x * 45) * 0.5 + rng.normal(0, 1, len(x)) * np.exp(-x * 120) * 0.3).astype(np.float32)
+    if name == "tape_stop":                  # tape slowing to a stop
+        x = _t(0.8)
+        f = 520 * (1 - x / 0.8) ** 2 + 30
+        return (np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - x / 0.8) * 0.35 + lp(rng.normal(0, 1, len(x)), 5) * (1 - x / 0.8) * 0.15).astype(np.float32)
+    if name == "pa_chime":                   # supermarket PA 'ding-dong'
+        x = _t(1.4)
+        a = np.sin(2 * np.pi * 784 * x) * np.exp(-x * 3) * (x < 0.45)
+        y = np.maximum(0, x - 0.45)
+        bb = np.sin(2 * np.pi * 622 * y) * np.exp(-y * 2.5) * (x >= 0.45)
+        return ((a + bb) * 0.3).astype(np.float32)
+    if name == "repeat":                     # big REPEAT button: click + rising blip
+        x = _t(0.35)
+        c = np.zeros_like(x)
+        k = proj_click(0.9, rng)
+        c[:len(k)] += k
+        return (c + np.sin(2 * np.pi * np.cumsum(660 + 900 * np.minimum(1, x / 0.15)) / SR) * np.exp(-x * 9) * 0.25 * (x > 0.04)).astype(np.float32)
     if name == "firework":                   # ep12: launch whistle + boom + crackle
         x = _t(2.2)
         out = np.zeros_like(x)

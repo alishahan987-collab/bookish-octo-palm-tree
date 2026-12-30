@@ -219,6 +219,37 @@ class Actor(C.Track):
             p["tilt"] += 8
             p["look"] = (-0.4, -0.6)
             p["brow_tilt"] = 1.0
+        elif k == "groove":                                  # ep16: bobbing to the beat (bpm), shoulders + head sway
+            w = 2 * math.pi * m.get("bpm", 116) / 60 * (t - m["t0"])
+            a = m.get("amp", 1.0)
+            p["yoff"] += 7 * a * abs(math.sin(w / 2))
+            p["tilt"] += 7 * a * math.sin(w / 2)
+            p["lean"] = 3 * a * math.sin(w / 2)
+            if not m.get("keep_arms"):
+                p["arms"] = (C.ik((-30 - 6 * math.sin(w / 2), 4 - 14 * max(0, math.sin(w / 2))), -1),
+                             C.ik((30 - 6 * math.sin(w / 2), 4 - 14 * max(0, -math.sin(w / 2))), 1))
+            p["legs"] = ((-12 - 4 * math.sin(w / 2), -8), (12 - 4 * math.sin(w / 2), 8))
+            p["mouth"], p["mouth_k"] = "smile", 0.8
+        elif k == "hum":                                     # ep16: humming the earworm: mouth pulses on each note, eyes half shut, sway
+            beat = 60 / m.get("bpm", 116)
+            tl = t - m["t0"]
+            on = 0.0
+            for o, _, d in ((0.0, 0, 0.5), (0.5, 4, 0.5), (1.0, 9, 1.0), (2.0, 7, 0.5), (2.5, 4, 1.0)):
+                if o * beat <= tl % (3.6 * beat) < (o + d * 0.9) * beat:
+                    on = 1.0
+            p["mouth"], p["mouth_k"] = ("O", 0.45 + 0.35 * on)
+            p["tilt"] += 6 * math.sin(tl * 2 * math.pi / (2 * beat))
+            p["eyes"] = 0.55
+            p["yoff"] += 3 * on
+        elif k == "chew":                                    # ep16: chewing gum: jaw (mouth) pumps, tiny head bob
+            w = 2 * math.pi * m.get("hz", 2.6) * (t - m["t0"])
+            c = 0.5 + 0.5 * math.sin(w)
+            p["mouth"], p["mouth_k"] = ("flat", 0.4) if c < 0.5 else ("O", 0.25 + 0.3 * c)
+            p["yoff"] += 2 * c
+            p["tilt"] += 2 * math.sin(w)
+        elif k == "shake":                                   # ep16: shaking head 'no'
+            p["facing"] = 0.35 * math.sin(2 * math.pi * m.get("n", 3) * u) * (1 - u * 0.5)
+            p["look"] = (0.6 * math.sin(2 * math.pi * m.get("n", 3) * u), p["look"][1])
         elif k == "glitch":
             rnd = np.random.default_rng(int(t * 60) + 7)
             if rnd.random() < 0.55:
