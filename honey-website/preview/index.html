@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AL-MUMTAZ HONEY homepage preview</title>
-<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a family honey brand. Bright yellow and green, with a real honey jar that leans toward the pointer, an interactive video of a honeycomb frame that turns as you drag, a honey collection with a working basket, and a scroll story from flowers to jar.">
+<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a family honey brand. Bright yellow and green, with a real honey jar that leans toward the pointer, an interactive video of a honeycomb frame that turns as you drag, a spacious two-column honey collection with colour filters, quick add and a working basket, and a story in small photo groups from flowers to jar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Decades of experience. Honey sourced directly from the hive.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +31,11 @@ header .btn{min-height:44px;padding:0 18px;font-size:.76rem}
 .burger{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
 header .btn{white-space:nowrap}
 @media(max-width:520px){header{gap:10px}header .brand{font-size:clamp(1rem,4.7vw,1.3rem)}header .btn{padding:0 11px;font-size:.68rem;letter-spacing:.04em}}
-@media(min-width:1180px){header nav{display:flex}.burger{display:none}}
+.bagbtn{position:relative;width:48px;height:48px;display:grid;place-items:center;margin-right:-12px}
+.bagbtn b{position:absolute;right:3px;top:4px;min-width:19px;height:19px;border-radius:10px;background:var(--yellow);font-size:.7rem;line-height:19px;font-weight:600;text-align:center}.bagbtn b:empty{display:none}
+@media(min-width:1180px){header nav{display:flex}.burger{display:none}.bagbtn{margin-left:-10px}}
+@media(max-width:1179px){.burger{order:-1;margin:0 0 0 -12px}}
+@media(max-width:600px){header>.btn{display:none}}
 dialog{border:0;padding:0;max-width:none;max-height:none;height:100dvh;margin:0 0 0 auto;width:min(440px,100vw);color:var(--white);background:var(--green);transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete,overlay .4s allow-discrete}
 dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateX(100%)}}
 dialog::backdrop{background:rgba(6,18,12,.6)}
@@ -70,23 +74,41 @@ dialog::backdrop{background:rgba(6,18,12,.6)}
 .grip input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12.5px;border-radius:50%;background:var(--yellow);border:0}
 .grip input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--yellow);border:0}
 
-.shop{background:var(--white);padding:clamp(80px,12vw,190px) var(--pad)}
-.shop h2{color:var(--green)}
-.shop>p{max-width:36em;margin:24px 0 76px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3.4vw,56px)}
-.plate{height:clamp(380px,37vw,580px);overflow:hidden;position:relative;isolation:isolate;border-radius:14px}
-.plate img{position:absolute;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform:translate(var(--tx,0),var(--ty,0)) scale(var(--s,1.02))}
-.plate .photo{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;mix-blend-mode:multiply}
-.plate .cutout{height:94%;width:auto;left:50%;margin-left:calc(clamp(380px,37vw,580px)*-.248);bottom:3%}
-.p1 .plate{background:#fbeec2}.p2 .plate{background:#e6eddb}.p3 .plate{background:var(--yellow)}
-.card h3{font-size:1.45rem;color:var(--green);margin:32px 0 10px}
-.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:22px 0 26px;font-size:.95rem}.card dt{color:#4d6a5a}
+.shop{background:var(--white);padding:clamp(90px,10vw,160px) 0 clamp(90px,10vw,160px)}
+.shop h2,.shop>p{padding-inline:var(--pad);color:var(--green)}
+.shop>p{margin:18px 0 52px;max-width:40em;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:20px;padding:0 var(--pad) 22px}
+.tabs{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs button{flex:none;padding:0;min-height:44px;font-size:.86rem;letter-spacing:.05em;border-bottom:2px solid transparent}
+.tabs [aria-pressed=true]{font-weight:600;border-color:var(--green)}
+.look{display:flex;margin-right:-10px}.look button{width:44px;height:44px;display:grid;place-items:center;opacity:.38}.look [aria-pressed=true]{opacity:1}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 5px}.cards.big{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[hidden]{display:none}
+.tile{position:relative;aspect-ratio:2/3;background:#f6efd9;overflow:hidden;isolation:isolate}
+.card:nth-child(even) .tile{background:#eef0e4}
+.tile .open{position:absolute;inset:0;width:100%;height:100%}
+.tile img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.tile:hover img{transform:scale(1.05)}}
+.plus{position:absolute;right:0;bottom:0;width:48px;height:48px;display:grid;place-items:center;background:rgba(10,53,39,.07);transition:background .2s,transform .3s}
+.plus[aria-expanded=true]{background:var(--yellow)}.plus[aria-expanded=true] svg{transform:rotate(45deg)}.plus svg{transition:transform .3s}
+.pick{position:absolute;left:0;right:48px;bottom:0;display:flex;height:48px;background:var(--white);visibility:hidden;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}
+.pick.on{visibility:visible;transform:none}.pick button{flex:1;font-size:.84rem;font-weight:500}.pick button+button{border-left:1px solid #e3e6da}.pick button:hover{background:var(--yellow)}
+.meta{padding:12px clamp(14px,1.8vw,30px) 0;font-size:.86rem;line-height:1.5}
+.meta .open{display:block;text-align:left;font-size:.98rem;letter-spacing:.02em;text-transform:uppercase;color:var(--green);min-height:44px;padding:0}
+.meta .open:hover{text-decoration:underline;text-underline-offset:4px}
+.meta b{display:block;font-weight:600;margin-top:6px}
+
+/* Product sheet */
+#item{width:min(520px,100vw);color:var(--ink);background:var(--white)}
+#item .tile{margin:0 calc(var(--pad)*-1);aspect-ratio:1/1.02}
+#item .pane{padding-top:0}#item .x{position:absolute;z-index:3;right:8px;top:8px;margin:0;color:var(--green)}
+#item h2{font-size:1.7rem;color:var(--green);margin:32px 0 8px}
+#item dl{display:grid;grid-template-columns:auto 1fr;margin:26px 0;font-size:.95rem}#item dt,#item dd{padding:13px 0;border-top:1px solid #e3e6da}#item dt{padding-right:30px;color:#56705f}
 .sizes{display:flex;gap:8px;border:0;padding:0;margin-bottom:18px}.sizes label{position:relative;flex:1}
 .sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.sizes span{display:grid;place-items:center;min-height:46px;border:1px solid #a9c2b2;border-radius:99px;font-weight:500}
-.sizes input:checked+span{background:var(--green);color:var(--white);border-color:var(--green)}.sizes input:focus-visible+span{outline:2px solid var(--leaf);outline-offset:3px}
-.card .btn{width:100%}
-@media(max-width:860px){.cards{grid-template-columns:1fr;gap:60px}.plate{height:min(112vw,480px)}.plate .cutout{margin-left:calc(min(112vw,480px)*-.248)}}
+.sizes span{display:grid;place-items:center;min-height:50px;border:1px solid #b9c8bd;border-radius:99px;font-weight:500}
+.sizes input:checked+span{background:var(--green);color:var(--white);border-color:var(--green)}.sizes input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
+#item .btn{width:100%;margin-top:4px}
 
 .intro{background:var(--green);color:var(--yellow);padding:clamp(100px,14vw,220px) var(--pad)}
 .intro h2{font-size:clamp(2.6rem,6.3vw,6rem);line-height:1.04}
@@ -107,7 +129,7 @@ dialog::backdrop{background:rgba(6,18,12,.6)}
 @media(max-width:860px){.next{grid-template-columns:1fr}}
 footer{background:var(--green);color:#dcebe0;padding:80px var(--pad);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;font-size:.92rem}footer .brand{color:var(--white);font-size:clamp(1.5rem,3vw,2.4rem);white-space:normal}
 
-#bag h2{font-size:2.6rem;margin:8px 0 20px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid rgba(255,201,31,.25)}.item img{height:74px;width:62px;object-fit:cover;background:var(--yellow);border-radius:6px}
+#bag h2{font-size:2.6rem;margin:8px 0 20px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid rgba(255,201,31,.25)}.item img{height:84px;width:60px;object-fit:cover;background:var(--white)}
 .qty{display:flex;align-items:center}.qty button{width:44px;height:44px;font-size:1.3rem}.qty b{min-width:18px;text-align:center;font-weight:500}
 #bag .foot{margin-top:auto;padding-top:26px}#bag .foot .btn{width:100%;margin-top:16px}
 
@@ -117,7 +139,6 @@ footer{background:var(--green);color:#dcebe0;padding:80px var(--pad);display:fle
 body{font-size:16px}
 h2{font-size:2.15rem;line-height:1.12}
 .btn{min-height:54px;font-size:.84rem;letter-spacing:.06em}
-header .btn{min-height:44px;padding:0 14px;font-size:.7rem}
 header .brand{font-size:clamp(.86rem,4.2vw,1.1rem)}
 .burger{width:48px;height:48px}
 .say{padding-top:128px}
@@ -126,10 +147,10 @@ header .brand{font-size:clamp(.86rem,4.2vw,1.1rem)}
 .say .row{flex-direction:column;gap:14px}.say .btn{flex:none;font-size:.84rem}
 .jar{width:min(62vw,290px);margin:64px auto 88px}
 .facts{padding-block:44px}.facts p{padding:26px 0;font-size:1.1rem}
-.shop{padding-block:116px 124px}.shop>p{margin:24px 0 60px}
-.cards{gap:104px}.card h3{font-size:1.5rem;margin:34px 0 10px}
-.card dl{gap:0;margin:28px 0 32px;font-size:.98rem}.card dt,.card dd{padding:13px 0;border-top:1px solid #e3e6da}.card dt{padding-right:26px}
-.sizes{gap:10px;margin-bottom:22px}.sizes span{min-height:52px;font-size:.98rem}
+.shop{padding-block:112px 120px}.shop>p{margin:18px 0 44px}
+.cards,.cards.big{gap:52px 3px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.big{grid-template-columns:minmax(0,1fr)}
+.tabs{gap:26px}.plus{width:46px;height:46px}.pick{height:46px;right:46px}.pick button{font-size:.76rem;white-space:nowrap}
+.meta{padding:8px 14px 0;font-size:.8rem}.meta .open{font-size:.88rem}.cards.big .meta{padding-inline:var(--pad)}
 .intro{padding-block:136px}.intro h2{font-size:2.7rem;line-height:1.08}
 .film{padding-block:112px 124px}.step h3{font-size:1.65rem;margin:18px 0 12px}
 .next{padding-block:132px;gap:32px}
@@ -143,7 +164,7 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
 .step,.step:nth-child(even){grid-template-columns:minmax(0,1fr);gap:40px}.step:nth-child(even) .pics{order:0}.film{gap:116px}
 .side{transform:translateY(calc((.5 - var(--p,.5))*34px))}
 }
-@media(max-width:350px){:root{--pad:22px}header .btn{padding:0 11px;font-size:.66rem}}
+@media(max-width:350px){:root{--pad:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.turn{height:auto}.turn .view{position:static;height:auto}}
 </style>
 </head>
@@ -153,9 +174,12 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
   <nav aria-label="Main"></nav>
   <button class="btn gold" data-bag>ORDER NOW</button>
   <button class="burger" aria-label="Open menu" id="open"><svg width="24" height="14" stroke="currentColor" stroke-width="1.6"><path d="M0 2h24M0 12h24"/></svg></button>
+  <button class="bagbtn" data-bag aria-label="Open basket"><svg width="22" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h18l-1 14H3L2 8ZM7 10V6a4 4 0 0 1 8 0v4"/></svg><b id="count"></b></button>
 </header>
 <dialog id="menu" aria-label="Menu"><div class="pane"><button class="x" data-close aria-label="Close menu">&times;</button><button class="btn gold" data-bag>ORDER NOW</button></div></dialog>
 <dialog id="bag" aria-label="Your basket"><div class="pane"><button class="x" data-close aria-label="Close basket">&times;</button><h2>Your basket</h2><div id="items"></div><div class="foot"><p id="sum" role="status"></p><button class="btn gold" data-close>KEEP LOOKING</button></div></div></dialog>
+
+<dialog id="item" aria-label="Product"><div class="pane"></div></dialog>
 
 <main>
 <section class="hero" id="top">
@@ -178,7 +202,9 @@ footer{padding-block:84px 76px;gap:28px;font-size:.92rem}
 
 <section class="shop" id="honey">
   <h2>Discover Our Honey</h2>
-  <p>Choose a jar and a size to start your order. Photos, names, sizes and prices are samples until yours are added.</p>
+  <p>Tap a jar to see more, or + to add a size. Photos, names, sizes and prices are samples until yours are added.</p>
+  <div class="bar"><div class="tabs" id="tabs" role="group" aria-label="Filter by colour"></div>
+    <div class="look" role="group" aria-label="Grid size"><button aria-pressed="false" data-big="1" aria-label="Larger pictures"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1h17v17H1z"/></svg></button><button aria-pressed="true" data-big="" aria-label="Smaller pictures"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1h17v17H1zM9.500 1v17"/></svg></button></div></div>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -197,39 +223,44 @@ $('header nav').innerHTML = links;
 $('#menu .x').insertAdjacentHTML('afterend', links);
 
 const HONEY = [
-  { id:'v1', cls:'p1', img:'jar1.jpg', kind:'photo', name:'Honey Variety 01', look:'Golden' },
-  { id:'v2', cls:'p2', img:'jar2.jpg', kind:'photo', name:'Honey Variety 02', look:'Deep amber' },
-  { id:'v3', cls:'p3', img:'jar.webp', kind:'cutout', name:'Honey Variety 03', look:'Bright amber' },
+  { id:'v1', img:'p1.jpg', name:'Honey Variety 01', look:'Golden' },
+  { id:'v2', img:'p2.jpg', name:'Honey Variety 02', look:'Deep amber' },
+  { id:'v3', img:'p3.jpg', name:'Honey Variety 03', look:'Golden' },
+  { id:'v4', img:'p4.jpg', name:'Honey Variety 04', look:'Amber' },
 ], SIZES = ['250 g','500 g','1 kg'];
-$('#cards').innerHTML = HONEY.map(h => `<article class="card ${h.cls}" data-id="${h.id}">
-  <div class="plate"><img class="${h.kind}" src="img/${h.img}" alt="Jar of ${h.name}, ${h.look.toLowerCase()} in colour" loading="lazy"></div>
-  <h3>${h.name}</h3><p>Your description of its taste, aroma and texture.</p>
-  <dl><dt>Colour</dt><dd>${h.look}</dd><dt>Floral source</dt><dd>To be confirmed</dd><dt>Price</dt><dd>To be added</dd></dl>
-  <fieldset class="sizes" aria-label="Jar size">${SIZES.map((s,i)=>`<label><input type="radio" name="${h.id}" value="${s}" ${i==1?'checked':''}><span>${s}</span></label>`).join('')}</fieldset>
-  <button class="btn dark" data-add="${h.id}">ORDER NOW</button></article>`).join('');
+$('#cards').innerHTML = HONEY.map(h => `<article class="card" data-look="${h.look}">
+  <div class="tile"><button class="open" data-view="${h.id}" aria-label="View ${h.name}"><img src="img/${h.img}" alt="Jar of ${h.look.toLowerCase()} honey" loading="lazy" width="900" height="1350"></button>
+    <div class="pick" id="pick-${h.id}">${SIZES.map(z=>`<button data-add="${h.id}" data-size="${z}" aria-label="Add ${h.name}, ${z}">${z}</button>`).join('')}</div>
+    <button class="plus" data-plus="${h.id}" aria-expanded="false" aria-controls="pick-${h.id}" aria-label="Choose a size of ${h.name}"><svg width="20" height="20" stroke="currentColor" stroke-width="1.6"><path d="M10 0v20M0 10h20"/></svg></button></div>
+  <div class="meta"><button class="open" data-view="${h.id}">${h.name}</button>${h.look}<b>Price to be added</b></div></article>`).join('');
+$('#tabs').innerHTML = ['All',...new Set(HONEY.map(h=>h.look))].map((t,i)=>`<button aria-pressed="${!i}" data-tab="${t}">${t.toUpperCase()}</button>`).join('');
+const press = (box,b) => box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const closePicks = keep => document.querySelectorAll('.plus').forEach(p => { if (p!==keep) { p.setAttribute('aria-expanded','false'); p.previousElementSibling.classList.remove('on'); } });
+const view = id => { const h = HONEY.find(x=>x.id==id); $('#item .pane').innerHTML = `<button class="x" data-close aria-label="Close">&times;</button><div class="tile"><img src="img/${h.img}" alt="Jar of ${h.look.toLowerCase()} honey"></div>
+  <h2>${h.name}</h2><p>Your description of its taste, aroma and texture.</p><dl><dt>Colour</dt><dd>${h.look}</dd><dt>Floral source</dt><dd>To be confirmed</dd><dt>Price</dt><dd>To be added</dd></dl>
+  <fieldset class="sizes" aria-label="Jar size">${SIZES.map((z,i)=>`<label><input type="radio" name="size" value="${z}" ${i==1?'checked':''}><span>${z}</span></label>`).join('')}</fieldset><button class="btn dark" data-add="${id}">ORDER NOW</button>`; $('#item').showModal(); $('#item').scrollTop = 0; };
 
 // Basket
 const bag = new Map();
 const show = () => {
   const n = [...bag.values()].reduce((a,b)=>a+b,0);
   $('#items').innerHTML = [...bag].map(([k,q]) => { const [id,s]=k.split('|'), h=HONEY.find(x=>x.id==id); return `<div class="item"><img src="img/${h.img}" alt=""><div>${h.name}<br>${s}</div><div class="qty"><button data-q="-1" data-k="${k}" aria-label="One less ${h.name} ${s}">−</button><b>${q}</b><button data-q="1" data-k="${k}" aria-label="One more ${h.name} ${s}">+</button></div></div>`; }).join('');
+  $('#count').textContent = n || '';
   $('#sum').textContent = n ? `${n} ${n==1?'jar':'jars'}. The full site continues to delivery details and WhatsApp checkout.` : 'Nothing here yet. Choose a honey to begin.';
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return;
-  if (b.dataset.add) { const k = b.dataset.add+'|'+document.querySelector(`input[name=${b.dataset.add}]:checked`).value; bag.set(k,(bag.get(k)||0)+1); }
+  if (b.dataset.add) { const k = b.dataset.add+'|'+(b.dataset.size || $('#item input:checked').value); bag.set(k,(bag.get(k)||0)+1); closePicks(); }
+  if (b.dataset.view) return view(b.dataset.view);
+  if (b.dataset.plus) { closePicks(b); const on = b.getAttribute('aria-expanded')!='true'; b.setAttribute('aria-expanded',on); b.previousElementSibling.classList.toggle('on',on); return; }
+  if (b.dataset.tab) { press($('#tabs'),b); document.querySelectorAll('.card').forEach(c => c.hidden = b.dataset.tab!='All' && c.dataset.look!=b.dataset.tab); return; }
+  if ('big' in b.dataset) { press(b.parentElement,b); $('#cards').classList.toggle('big',!!b.dataset.big); return; }
   if (b.dataset.k) { const q = bag.get(b.dataset.k)+ +b.dataset.q; q>0 ? bag.set(b.dataset.k,q) : bag.delete(b.dataset.k); show(); return; }
-  if (b.dataset.add || 'bag' in b.dataset) { $('#menu').close(); show(); if (!$('#bag').open) $('#bag').showModal(); }
+  if (b.dataset.add || 'bag' in b.dataset) { $('#menu').close(); $('#item').close(); show(); if (!$('#bag').open) $('#bag').showModal(); }
   if ('close' in b.dataset || b.closest('#menu')?.contains(b) && b.tagName=='A') b.closest('dialog').close();
 });
 $('#open').onclick = () => $('#menu').showModal();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target===d) d.close(); });
-
-// Product photos drift with the pointer
-for (const p of document.querySelectorAll('.plate')) {
-  p.addEventListener('pointermove', e => { if (e.pointerType!='mouse') return; const r=p.getBoundingClientRect(); p.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*-22+'px'); p.style.setProperty('--ty',((e.clientY-r.top)/r.height-.5)*-16+'px'); p.style.setProperty('--s',1.08); });
-  p.addEventListener('pointerleave', () => p.removeAttribute('style'));
-}
 
 // Hive to jar film
 const STEPS = [
