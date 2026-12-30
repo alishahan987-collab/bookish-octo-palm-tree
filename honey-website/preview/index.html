@@ -3,110 +3,119 @@
 <head>
 <meta charset="utf-8">
 <title>AL-MUMTAZ HONEY homepage preview</title>
-<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a premium family honey brand. A 3D glass jar fills with honey and can be turned by dragging, followed by a honey collection with a working basket and a scroll story from flowers to finished jar. Deep forest green, ivory and amber.">
+<meta name="claude:search" content="Homepage preview for AL-MUMTAZ HONEY, a family honey brand. Bright yellow and green, with a real honey jar that leans toward the pointer, an interactive video of a honeycomb frame that turns as you drag, a honey collection with a working basket, and a scroll story from flowers to jar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Decades of experience. Honey sourced directly from the hive.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
-html,body{background:#102a20}
-:root{--green:#102a20;--green2:#1b4031;--ivory:#f5eedf;--gold:#d3b272;--amber:#c97a12;--brown:#33210f;--pad:clamp(20px,4.6vw,76px);--serif:"Libre Caslon Display",Georgia,serif}
+html,body{background:#ffd400}
+:root{--green:#0b4a2b;--green2:#12693d;--leaf:#2f9e44;--yellow:#ffd400;--pale:#fff3b0;--white:#fff;--ink:#0c2b1b;--pad:clamp(20px,4.6vw,76px)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
-body{font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;color:var(--brown);overflow-x:clip;color-scheme:light}
+body{font:18px/1.55 Jost,"Century Gothic",system-ui,sans-serif;color:var(--ink);overflow-x:clip;color-scheme:light}
 img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1;letter-spacing:-.015em;text-wrap:balance}
+h1,h2,h3{font-weight:600;line-height:.98;letter-spacing:-.035em;text-wrap:balance}
 h2{font-size:clamp(2.7rem,7vw,6.4rem)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;font-weight:600;font-size:.82rem;letter-spacing:.08em;border-radius:2px;transition:background .25s,color .25s}
-.gold{background:var(--gold);color:var(--green)}.gold:hover{background:#e6cb93}
-.line{box-shadow:inset 0 0 0 1px currentColor}.line:hover{background:var(--ivory);color:var(--green)}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;font-weight:600;font-size:.82rem;letter-spacing:.08em;border-radius:99px;transition:background .25s,color .25s}
+.gold{background:var(--yellow);color:var(--green)}.gold:hover{background:#ffe04a}
+.line{box-shadow:inset 0 0 0 1px currentColor}.line:hover{background:var(--white);color:var(--green)}
 .dark{background:var(--green);color:#fff}.dark:hover{background:var(--green2)}
 
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:26px;padding:0 var(--pad);height:72px;color:var(--ivory);transition:background .3s}
-header.on{background:var(--green)}
-.brand{font:400 1.42rem/1 var(--serif);white-space:nowrap;margin-right:auto}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:26px;padding:0 var(--pad);height:72px;color:var(--green);background:var(--white)}
+.brand{font:600 1.3rem/1 Jost,sans-serif;letter-spacing:-.01em;white-space:nowrap;margin-right:auto}
 header nav{display:none;gap:24px;font-size:.76rem;font-weight:500;letter-spacing:.06em}
-header nav a{padding:12px 0}header nav a:hover{color:var(--gold)}
+header nav a{padding:12px 0}header nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--yellow)}
 header .btn{min-height:44px;padding:0 18px;font-size:.76rem}
 .burger{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
 header .btn{white-space:nowrap}
 @media(max-width:520px){header{gap:10px}header .brand{font-size:clamp(1rem,4.7vw,1.3rem)}header .btn{padding:0 11px;font-size:.68rem;letter-spacing:.04em}}
 @media(min-width:1180px){header nav{display:flex}.burger{display:none}}
-dialog{border:0;padding:0;max-width:none;max-height:none;height:100dvh;margin:0 0 0 auto;width:min(440px,100vw);color:var(--ivory);background:var(--green);transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete,overlay .4s allow-discrete}
+dialog{border:0;padding:0;max-width:none;max-height:none;height:100dvh;margin:0 0 0 auto;width:min(440px,100vw);color:var(--white);background:var(--green);transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete,overlay .4s allow-discrete}
 dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateX(100%)}}
 dialog::backdrop{background:rgba(6,18,12,.6)}
 .pane{min-height:100%;display:flex;flex-direction:column;padding:14px var(--pad) 32px}
 .x{align-self:flex-end;width:48px;height:48px;margin-right:-12px;font-size:1.8rem;line-height:1}
-#menu a:not(.btn){font:400 2.05rem/1.1 var(--serif);padding:13px 0;border-bottom:1px solid rgba(211,178,114,.22)}
+#menu a:not(.btn){font:600 2.05rem/1.1 Jost,sans-serif;padding:13px 0;border-bottom:1px solid rgba(255,212,0,.22)}
 #menu .btn{margin-top:28px}
 
-.hero{position:relative;min-height:100svh;background:radial-gradient(60% 60% at 74% 42%,#3f6a45 0,#214936 38%,transparent 75%),var(--green);color:var(--ivory);overflow:hidden;isolation:isolate}
-.sun{position:absolute;inset:-20% -10%;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 40%,rgba(255,214,134,.15) 46%,transparent 51%,rgba(255,214,134,.1) 57%,transparent 64%,rgba(255,214,134,.13) 69%,transparent 76%);filter:blur(16px)}
-.stage{position:absolute;right:0;top:0;width:60%;height:100%}
-.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%}
-.stage img{object-fit:contain;transition:opacity .6s}
-.stage canvas{opacity:0;transition:opacity .8s;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
-@media(min-width:861px){.stage{-webkit-mask:linear-gradient(transparent 56px,#000 150px);mask:linear-gradient(transparent 56px,#000 150px)}}
-@media(max-width:350px){header .brand{font-size:.92rem!important}.say .row{flex-direction:column}.say .btn{flex:none}.stage{height:calc(100% - 500px)!important}}
-.live canvas{opacity:1}.live img{opacity:0}
-.say{position:relative;pointer-events:none;min-height:100svh;padding:110px var(--pad) 60px;display:flex;flex-direction:column;justify-content:center;max-width:1500px}
-.say>*{pointer-events:auto}.say h1{pointer-events:none;font-size:clamp(3.6rem,9.6vw,9.4rem);line-height:.9;letter-spacing:-.03em}
-.say p{max-width:25em;margin:30px 0 34px;font-size:1.12rem;color:#e5dfcc}
+.hero{position:relative;height:100svh;min-height:680px;max-height:1100px;background:var(--yellow);color:var(--green);overflow:hidden;isolation:isolate;perspective:1300px}
+.hero::before{content:"";position:absolute;z-index:-2;width:min(86vh,62vw);aspect-ratio:1;border-radius:50%;right:3vw;top:54%;transform:translateY(-50%);background:radial-gradient(circle,#ffe966 0,#ffe140 45%,transparent 70%)}
+.jar{position:absolute;right:clamp(0px,7vw,130px);top:72px;height:calc(100% - 108px);aspect-ratio:950/1746;transform-style:preserve-3d;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));will-change:transform;touch-action:pan-y;cursor:grab}
+.jar img{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(40px);-webkit-user-drag:none;user-select:none}
+.jar::after{content:"";position:absolute;z-index:-1;left:4%;right:-6%;bottom:-1.5%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,60,0,.55),rgba(150,90,0,.2) 60%,transparent);transform:translateZ(-30px) translateX(calc(var(--ry,0deg)/1deg*-1px))}
+.say{height:100%;padding:100px var(--pad) 40px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.say>*{pointer-events:auto}.say h1{font-size:clamp(3.5rem,9.4vw,9.2rem);line-height:.86;letter-spacing:-.05em;pointer-events:none}
+.say p{max-width:25em;margin:32px 0 32px;font-size:1.2rem;font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-.again{position:absolute;right:var(--pad);bottom:26px;min-height:44px;font-size:.92rem;color:#e5dfcc;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold)}
-@media(max-width:860px){.stage{width:100%;height:60svh;top:auto;bottom:0}.say{justify-content:flex-start;padding-top:92px;padding-bottom:0}.say h1{font-size:clamp(3.1rem,16vw,5.4rem)}.say p{margin:16px 0 18px;font-size:1rem;line-height:1.5}.say .btn{flex:1;padding:0 10px;font-size:.74rem;white-space:nowrap}.hero{min-height:max(100svh,850px)}.stage{height:calc(100% - 455px)}.again{bottom:10px;right:20px}}
+.hero .line:hover{background:var(--green);color:#fff}
+@media(max-width:860px){.hero{height:auto;max-height:none;min-height:0}.hero::before{width:120vw;right:-10vw;top:auto;bottom:-30vw;transform:none}.say{height:auto;padding:100px var(--pad) 0}.say h1{font-size:clamp(3.3rem,17.5vw,6rem)}.say p{margin:18px 0 20px;font-size:1.05rem;line-height:1.45}.say .btn{flex:1;padding:0 12px;font-size:.78rem;white-space:nowrap}.jar{position:relative;top:auto;right:auto;height:auto;width:min(66vw,320px);margin:22px auto 44px}}
+@media(max-width:350px){header .brand{font-size:.86rem!important}.say .row{flex-direction:column}.say .btn{flex:none}}
 
-.facts{background:var(--ivory);display:grid;grid-template-columns:repeat(3,1fr);padding:0 var(--pad)}
-.facts p{font:400 clamp(1.4rem,2.2vw,2.1rem)/1.15 var(--serif);padding:46px 24px 46px 0;color:var(--green)}
-.facts p+p{border-left:1px solid #d9c9a5;padding-left:clamp(16px,3vw,48px)}
-@media(max-width:700px){.facts{grid-template-columns:1fr;padding-block:14px}.facts p{padding:18px 0}.facts p+p{border-left:0;border-top:1px solid #d9c9a5;padding-left:0}}
+.facts{background:var(--green);display:grid;grid-template-columns:repeat(3,1fr);padding:0 var(--pad)}
+.facts p{font:600 clamp(1.25rem,1.9vw,1.75rem)/1.2 Jost,sans-serif;padding:46px 24px 46px 0;color:var(--white)}
+.facts p+p{border-left:1px solid rgba(255,212,0,.4);padding-left:clamp(16px,3vw,48px)}
+@media(max-width:700px){.facts{grid-template-columns:1fr;padding-block:14px}.facts p{padding:18px 0}.facts p+p{border-left:0;border-top:1px solid rgba(255,212,0,.4);padding-left:0}}
 
-.shop{background:var(--ivory);padding:clamp(60px,9vw,140px) var(--pad) clamp(80px,10vw,150px)}
+.turn{height:260vh;background:var(--green);position:relative}
+.turn .view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.turn .view:active{cursor:grabbing}
+.turn canvas,.turn .view>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.turn .view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,38,21,.72),transparent 55%),linear-gradient(0deg,rgba(5,38,21,.8),transparent 34%);opacity:calc(1 - var(--t,0)*.55)}
+.turn .head{position:absolute;z-index:1;left:var(--pad);top:18%;max-width:min(560px,80vw);opacity:calc(1 - var(--t,0)*2.6);pointer-events:none}
+.turn .head p{margin-top:18px;font-size:1.2rem;max-width:22em}
+.grip{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(26px,5vh,52px);display:flex;align-items:center;gap:22px;font-weight:500}
+.grip input{flex:1;max-width:620px;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:grab}
+.grip input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--yellow) calc(var(--t,0)*100%),rgba(255,255,255,.4) 0)}
+.grip input::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.4)}.grip input::-moz-range-progress{height:4px;background:var(--yellow)}
+.grip input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-15px;border-radius:50%;background:var(--yellow);border:0}
+.grip input::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--yellow);border:0}
+@media(max-width:600px){.grip{flex-direction:column;align-items:stretch;gap:4px}.grip input{flex:none;max-width:none;width:100%}}
+
+.shop{background:var(--white);padding:clamp(60px,9vw,140px) var(--pad) clamp(80px,10vw,150px)}
 .shop h2{color:var(--green)}
 .shop>p{max-width:36em;margin:20px 0 44px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,32px)}
-.plate{height:clamp(360px,36vw,560px);display:grid;place-items:end center;perspective:900px;overflow:hidden}
-.plate img{height:88%;width:auto;margin-bottom:5%;filter:drop-shadow(0 26px 18px rgba(20,12,2,.32));transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--s,1))}
-.t-light .plate{background:radial-gradient(circle at 50% 40%,#f3dfae,#dfc07c)}
-.t-amber .plate{background:radial-gradient(circle at 50% 40%,#2f5c47,#143326)}
-.t-dark .plate{background:radial-gradient(circle at 50% 40%,#7a4a22,#3a2210)}
-.card h3{font-size:2.1rem;color:var(--green);margin:24px 0 8px}
-.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:14px 0 18px;font-size:.96rem}.card dt{color:#7b6444}
+.plate{height:clamp(380px,37vw,580px);overflow:hidden;position:relative;isolation:isolate}
+.plate img{position:absolute;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform:translate(var(--tx,0),var(--ty,0)) scale(var(--s,1.02))}
+.plate .photo{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;mix-blend-mode:multiply}
+.plate .cutout{height:94%;width:auto;left:50%;margin-left:calc(clamp(380px,37vw,580px)*-.248);bottom:3%}
+.p1 .plate{background:#fff0a0}.p2 .plate{background:#dff0c8}.p3 .plate{background:var(--yellow)}
+.card h3{font-size:1.75rem;color:var(--green);margin:24px 0 8px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:14px 0 18px;font-size:.96rem}.card dt{color:#4d6a5a}
 .sizes{display:flex;gap:8px;border:0;padding:0;margin-bottom:18px}.sizes label{position:relative;flex:1}
 .sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.sizes span{display:grid;place-items:center;min-height:46px;border:1px solid #cdb98d;border-radius:2px;font-weight:500}
-.sizes input:checked+span{background:var(--green);color:var(--ivory);border-color:var(--green)}.sizes input:focus-visible+span{outline:2px solid var(--amber);outline-offset:3px}
+.sizes span{display:grid;place-items:center;min-height:46px;border:1px solid #a9c2b2;border-radius:99px;font-weight:500}
+.sizes input:checked+span{background:var(--green);color:var(--white);border-color:var(--green)}.sizes input:focus-visible+span{outline:2px solid var(--leaf);outline-offset:3px}
 .card .btn{width:100%}
-@media(max-width:860px){.cards{grid-template-columns:1fr;gap:60px}.plate{height:min(112vw,480px)}}
+@media(max-width:860px){.cards{grid-template-columns:1fr;gap:60px}.plate{height:min(112vw,480px)}.plate .cutout{margin-left:calc(min(112vw,480px)*-.248)}}
 
-.intro{background:var(--green);color:var(--ivory);padding:clamp(80px,12vw,180px) var(--pad) clamp(50px,7vw,100px)}
+.intro{background:var(--yellow);color:var(--green);padding:clamp(80px,12vw,180px) var(--pad) clamp(50px,7vw,100px)}
 .intro h2{font-size:clamp(3.2rem,10.5vw,10.5rem);line-height:.92}
-.film{background:var(--green);height:760vh;position:relative;color:#fff}
+.film{background:var(--yellow);height:760vh;position:relative;color:#fff}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .shot{position:absolute;inset:0;overflow:hidden;clip-path:inset(calc((1 - var(--in,0))*100%) 0 0 0);visibility:var(--v,hidden)}
-.shot>img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transform:scale(calc(1.16 - .16*var(--p,0)));filter:saturate(.86) contrast(1.04) sepia(.1)}
-.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,26,18,.9) 0,rgba(9,26,18,.45) 36%,transparent 66%)}
+.shot>img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transform:scale(calc(1.16 - .16*var(--p,0)));filter:saturate(1.08) contrast(1.03)}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,38,21,.9) 0,rgba(5,38,21,.45) 36%,transparent 66%)}
 .txt{position:absolute;z-index:1;left:var(--pad);right:calc(var(--pad) + 30px);bottom:clamp(44px,8vh,90px);max-width:760px;opacity:var(--o,0)}
 .txt h3{font-size:clamp(2.9rem,8vw,7rem);margin-bottom:16px}.txt p{font-size:clamp(1.05rem,1.5vw,1.3rem);max-width:33em}
-.end{background:radial-gradient(60% 60% at 50% 45%,#3f6a45,#1a3f30 60%,var(--green))}.end::after{background:linear-gradient(0deg,var(--green) 12%,transparent 60%)}
-.trio{position:absolute;left:0;right:0;top:11%;height:52%;display:flex;justify-content:center;align-items:flex-end}
-.trio img{height:80%;width:auto;margin:0 -1.2%;filter:drop-shadow(0 24px 18px rgba(0,0,0,.45))}.trio img:nth-child(2){height:100%;z-index:1}
-.end .txt{max-width:none;right:var(--pad);text-align:center}.end .txt p{margin:auto}
-.rail{position:absolute;z-index:3;right:calc(var(--pad) - 8px);top:24%;bottom:24%;width:2px;background:rgba(255,255,255,.28)}.rail i{display:block;width:100%;height:100%;background:var(--gold);transform-origin:top;transform:scaleY(var(--t,0))}
-@media(max-width:700px){.trio{top:16%;height:42%}.trio img{margin:0 -5%}.rail{right:12px}}
+.end{background:var(--yellow);color:var(--green)}.end::after{display:none}
+.shot.end>img{mix-blend-mode:multiply;object-position:32% 100%;filter:none}
+.end .txt{bottom:auto;top:19%;left:72%;right:20px}.end .txt h3{font-size:clamp(2.8rem,5.4vw,5.4rem)}
+.rail{position:absolute;z-index:3;right:calc(var(--pad) - 8px);top:24%;bottom:24%;width:2px;background:rgba(255,255,255,.28)}.rail i{display:block;width:100%;height:100%;background:var(--yellow);transform-origin:top;transform:scaleY(var(--t,0))}
+@media(max-width:860px){.rail{right:12px}.shot.end>img{object-position:17% 100%}.end .txt{top:112px;left:var(--pad)}.turn .view::after{background:linear-gradient(180deg,rgba(5,38,21,.88) 12%,transparent 62%),linear-gradient(0deg,rgba(5,38,21,.85),transparent 30%)}}
 
-.next{background:var(--ivory);padding:clamp(80px,10vw,150px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:end}
+.next{background:var(--white);padding:clamp(80px,10vw,150px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:end}
 .next h2{color:var(--green);font-size:clamp(2.7rem,6vw,5.6rem)}.next p{max-width:34em}
 @media(max-width:860px){.next{grid-template-columns:1fr}}
-footer{background:var(--green);color:#d8d2bf;padding:50px var(--pad);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;font-size:.92rem}footer .brand{color:var(--ivory);font-size:clamp(2.2rem,6vw,4.4rem);white-space:normal}
+footer{background:var(--green);color:#dcebe0;padding:50px var(--pad);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;font-size:.92rem}footer .brand{color:var(--white);font-size:clamp(2.2rem,6vw,4.4rem);white-space:normal}
 
-#bag h2{font-size:2.6rem;margin:8px 0 20px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid rgba(211,178,114,.25)}.item img{height:74px;width:auto}
+#bag h2{font-size:2.6rem;margin:8px 0 20px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid rgba(255,212,0,.25)}.item img{height:74px;width:62px;object-fit:cover;background:var(--yellow);border-radius:6px}
 .qty{display:flex;align-items:center}.qty button{width:44px;height:44px;font-size:1.3rem}.qty b{min-width:18px;text-align:center;font-weight:500}
 #bag .foot{margin-top:auto;padding-top:26px}#bag .foot .btn{width:100%;margin-top:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.film{height:auto}.pin{position:static;height:auto;overflow:visible}.shot{position:relative;height:92svh;clip-path:none;visibility:visible;--o:1;--p:1}.rail{display:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 <header id="bar">
@@ -120,20 +129,25 @@ footer{background:var(--green);color:#d8d2bf;padding:50px var(--pad);display:fle
 
 <main>
 <section class="hero" id="top">
-  <div class="sun"></div>
-  <div class="stage" id="stage"><img src="img/hero.webp" alt="Honey pouring from a wooden dipper into an AL-MUMTAZ HONEY jar"><canvas id="jar" tabindex="0" role="img" aria-label="3D honey jar. Drag, or use the left and right arrow keys, to turn it."></canvas></div>
   <div class="say">
     <h1>Nature’s<br>Golden<br>Heritage.</h1>
     <p>Decades of experience. Honey sourced directly from the hive. A tradition of bringing nature’s sweetness to your home.</p>
-    <div class="row"><a class="btn gold" href="#honey">EXPLORE OUR HONEY</a><a class="btn line" href="#story">OUR STORY</a></div>
+    <div class="row"><a class="btn dark" href="#honey">EXPLORE OUR HONEY</a><a class="btn line" href="#story">OUR STORY</a></div>
   </div>
-  <button class="again" id="again" hidden>Pour again</button>
+  <div class="jar" id="jar"><img src="img/jar.webp" width="950" height="1746" fetchpriority="high" draggable="false" alt="Honey running from a wooden dipper into an open glass jar"></div>
 </section>
 <section class="facts" aria-label="What we stand for"><p>Family Heritage Since the 1990s</p><p>Direct from the Hives</p><p>Delivered to Your Door</p></section>
 
+<section class="turn" id="turn" aria-label="Interactive video: turn the honeycomb frame">
+  <div class="view" id="view"><img src="img/turn/0.webp" alt="Beekeeper turning a frame of capped honeycomb with bees on it" loading="lazy"><canvas id="reel" aria-hidden="true"></canvas>
+    <div class="head"><h2>Straight from the hive.</h2><p>Turn a real honeycomb frame in your hands. This is where every jar begins.</p></div>
+    <label class="grip"><span>Drag to turn the frame</span><input type="range" id="grip" min="0" max="1000" value="0"></label>
+  </div>
+</section>
+
 <section class="shop" id="honey">
   <h2>Discover Our Honey</h2>
-  <p>Choose a jar and a size to start your order. Names, sizes and prices below are samples until yours are added.</p>
+  <p>Choose a jar and a size to start your order. Photos, names, sizes and prices are samples until yours are added.</p>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -152,12 +166,12 @@ $('header nav').innerHTML = links;
 $('#menu .x').insertAdjacentHTML('afterend', links);
 
 const HONEY = [
-  { id:'v1', tone:'light', name:'Honey Variety 01', look:'Pale gold' },
-  { id:'v2', tone:'amber', name:'Honey Variety 02', look:'Warm amber' },
-  { id:'v3', tone:'dark',  name:'Honey Variety 03', look:'Deep amber' },
+  { id:'v1', cls:'p1', img:'jar1.jpg', kind:'photo', name:'Honey Variety 01', look:'Golden' },
+  { id:'v2', cls:'p2', img:'jar2.jpg', kind:'photo', name:'Honey Variety 02', look:'Deep amber' },
+  { id:'v3', cls:'p3', img:'jar.webp', kind:'cutout', name:'Honey Variety 03', look:'Bright amber' },
 ], SIZES = ['250 g','500 g','1 kg'];
-$('#cards').innerHTML = HONEY.map(h => `<article class="card t-${h.tone}" data-id="${h.id}">
-  <div class="plate"><img src="img/${h.tone}.webp" alt="Jar of ${h.name}, ${h.look.toLowerCase()} in colour" loading="lazy" width="640" height="760"></div>
+$('#cards').innerHTML = HONEY.map(h => `<article class="card ${h.cls}" data-id="${h.id}">
+  <div class="plate"><img class="${h.kind}" src="img/${h.img}" alt="Jar of ${h.name}, ${h.look.toLowerCase()} in colour" loading="lazy"></div>
   <h3>${h.name}</h3><p>Your description of its taste, aroma and texture.</p>
   <dl><dt>Colour</dt><dd>${h.look}</dd><dt>Floral source</dt><dd>To be confirmed</dd><dt>Price</dt><dd>To be added</dd></dl>
   <fieldset class="sizes" aria-label="Jar size">${SIZES.map((s,i)=>`<label><input type="radio" name="${h.id}" value="${s}" ${i==1?'checked':''}><span>${s}</span></label>`).join('')}</fieldset>
@@ -167,7 +181,7 @@ $('#cards').innerHTML = HONEY.map(h => `<article class="card t-${h.tone}" data-i
 const bag = new Map();
 const show = () => {
   const n = [...bag.values()].reduce((a,b)=>a+b,0);
-  $('#items').innerHTML = [...bag].map(([k,q]) => { const [id,s]=k.split('|'), h=HONEY.find(x=>x.id==id); return `<div class="item"><img src="img/${h.tone}.webp" alt=""><div>${h.name}<br>${s}</div><div class="qty"><button data-q="-1" data-k="${k}" aria-label="One less ${h.name} ${s}">−</button><b>${q}</b><button data-q="1" data-k="${k}" aria-label="One more ${h.name} ${s}">+</button></div></div>`; }).join('');
+  $('#items').innerHTML = [...bag].map(([k,q]) => { const [id,s]=k.split('|'), h=HONEY.find(x=>x.id==id); return `<div class="item"><img src="img/${h.img}" alt=""><div>${h.name}<br>${s}</div><div class="qty"><button data-q="-1" data-k="${k}" aria-label="One less ${h.name} ${s}">−</button><b>${q}</b><button data-q="1" data-k="${k}" aria-label="One more ${h.name} ${s}">+</button></div></div>`; }).join('');
   $('#sum').textContent = n ? `${n} ${n==1?'jar':'jars'}. The full site continues to delivery details and WhatsApp checkout.` : 'Nothing here yet. Choose a honey to begin.';
 };
 document.addEventListener('click', e => {
@@ -180,9 +194,9 @@ document.addEventListener('click', e => {
 $('#open').onclick = () => $('#menu').showModal();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target===d) d.close(); });
 
-// Jars lean toward the pointer
+// Product photos drift with the pointer
 for (const p of document.querySelectorAll('.plate')) {
-  p.addEventListener('pointermove', e => { if (e.pointerType!='mouse') return; const r=p.getBoundingClientRect(); p.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*26+'deg'); p.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*12+'deg'); p.style.setProperty('--s',1.04); });
+  p.addEventListener('pointermove', e => { if (e.pointerType!='mouse') return; const r=p.getBoundingClientRect(); p.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*-22+'px'); p.style.setProperty('--ty',((e.clientY-r.top)/r.height-.5)*-16+'px'); p.style.setProperty('--s',1.08); });
   p.addEventListener('pointerleave', () => p.removeAttribute('style'));
 }
 
@@ -196,11 +210,10 @@ const STEPS = [
   ['Bottling','Honey is poured into clean glass jars, then sealed with care.','Honey pouring from a dipper into a glass jar','50% 62%'],
 ];
 $('#pin').insertAdjacentHTML('afterbegin', STEPS.map(([h,p,a,pos],i)=>`<article class="shot" style="--pos:${pos}"><img src="img/s${i+1}.jpg" alt="${a}" ${i?'loading="lazy"':''}><div class="txt"><h3>${h}</h3><p>${p}</p></div></article>`).join('')
- + `<article class="shot end"><div class="trio">${['light','amber','dark'].map(t=>`<img src="img/${t}.webp" alt="">`).join('')}</div><div class="txt"><h3>From us to you</h3><p>From Our Hives to Your Home.</p></div></article>`);
+ + `<article class="shot end"><img src="img/table.jpg" alt="Two jars of honey with wooden dippers and yellow flowers"><div class="txt"><h3>From us to you</h3><p>From Our Hives to Your Home.</p></div></article>`);
 const shots = [...document.querySelectorAll('.shot')], film = $('#film'), clamp = x => Math.min(1,Math.max(0,x));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function scrub() {
-  $('#bar').classList.toggle('on', scrollY > 40);
   if (calm) return;
   const r = film.getBoundingClientRect(), t = clamp(-r.top/(r.height-innerHeight)), x = t*(shots.length-.4);
   if (r.top > innerHeight || r.bottom < 0) return;
@@ -213,11 +226,39 @@ function scrub() {
 }
 addEventListener('scroll', scrub, { passive:true }); addEventListener('resize', scrub); scrub();
 
-// 3D jar, with the still image left in place if WebGL is unavailable
-import('./jar.js').then(async ({ createJar }) => {
-  const jar = await createJar($('#jar')); $('#stage').classList.add('live');
-  $('#again').hidden = false; $('#again').onclick = () => jar.pourAgain();
-}).catch(e => console.warn('3D jar unavailable:', e.message));
+// Hero jar: leans toward the pointer, or follows a drag, then settles
+{
+  const jar = $('#jar'); let tx=0, ty=0, x=0, y=0, held=null, raf=0;
+  const step = () => { x+=(tx-x)*.09; y+=(ty-y)*.09; jar.style.setProperty('--ry',x+'deg'); jar.style.setProperty('--rx',y+'deg'); raf = Math.abs(tx-x)+Math.abs(ty-y)>.02 ? requestAnimationFrame(step) : 0; };
+  const go = () => { raf ||= requestAnimationFrame(step); };
+  $('#top').addEventListener('pointermove', e => { if (held!==null) tx=Math.max(-32,Math.min(32,(e.clientX-held)*.16)); else if (e.pointerType=='mouse' && !calm) { tx=(e.clientX/innerWidth-.5)*22; ty=-(e.clientY/innerHeight-.5)*8; } go(); });
+  jar.addEventListener('pointerdown', e => { held=e.clientX; jar.setPointerCapture(e.pointerId); });
+  for (const n of ['pointerup','pointercancel']) jar.addEventListener(n, () => { held=null; tx=ty=0; go(); });
+  if (!calm) addEventListener('scroll', () => { if (scrollY<innerHeight && held===null) { tx=-scrollY/innerHeight*20; go(); } }, { passive:true });
+}
+
+// Interactive video: scroll, drag and slider all move the same position through real footage
+{
+  const N = 56, sec = $('#turn'), view = $('#view'), cv = $('#reel'), cx = cv.getContext('2d'), grip = $('#grip'), F = [];
+  let want=0, at=-1, raf=0, loaded=false;
+  const span = () => sec.offsetHeight-innerHeight, pos = () => clamp((scrollY-sec.offsetTop)/span());
+  const paint = () => {
+    let i = Math.round(at*(N-1)); for (let d=0; d<N; d++) { const f = F[i-d]?.naturalWidth ? F[i-d] : F[i+d]?.naturalWidth ? F[i+d] : 0; if (f) { const w=cv.width,h=cv.height,k=Math.max(w/f.naturalWidth,h/f.naturalHeight),W=f.naturalWidth*k,H=f.naturalHeight*k; cx.drawImage(f,(w-W)*(w<h?.43+.07*at:.5),(h-H)/2,W,H); break; } }
+  };
+  const tick = () => { at += (want-at)*(calm?1:.2); if (Math.abs(want-at)<.0008) at=want; paint(); view.style.setProperty('--t',at); raf = at!==want ? requestAnimationFrame(tick) : 0; };
+  const move = () => { want=pos(); grip.value=want*1000; raf ||= requestAnimationFrame(tick); };
+  const size = () => { const d=Math.min(devicePixelRatio,2); cv.width=view.clientWidth*d; cv.height=view.clientHeight*d; at=pos(); move(); paint(); };
+  const seek = t => scrollTo({ top:sec.offsetTop+clamp(t)*span(), behavior:'instant' });
+  new IntersectionObserver(([e],o) => { if (!e.isIntersecting || loaded) return; loaded=true; o.disconnect();
+    // every fourth frame first, so it responds early on a slow connection
+    const order=[...Array(N).keys()].sort((a,b)=>(a%4>0)-(b%4>0)||a-b); for (const i of order) { const m=new Image(); m.onload=()=>{ if (Math.abs(i-at*(N-1))<4) paint(); }; m.src=`img/turn/${i}.webp`; F[i]=m; } }, { rootMargin:'120%' }).observe(sec);
+  let x0=null, t0=0;
+  view.addEventListener('pointerdown', e => { if (e.target===grip) return; x0=e.clientX; t0=pos(); view.setPointerCapture(e.pointerId); });
+  view.addEventListener('pointermove', e => { if (x0!==null) seek(t0+(x0-e.clientX)/view.clientWidth*1.1); });
+  for (const n of ['pointerup','pointercancel']) view.addEventListener(n, () => x0=null);
+  grip.addEventListener('input', () => seek(grip.value/1000));
+  addEventListener('scroll', move, { passive:true }); addEventListener('resize', size); size();
+}
 </script>
 </body>
 </html>
